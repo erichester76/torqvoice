@@ -58,7 +58,8 @@
       "receive": "Réponses entrantes"
     },
     "email": {
-      "send": "E-mails sortants"
+      "send": "E-mails sortants",
+      "receive": "Réponses entrantes"
     },
     "vehicle": {
       "lookup": "Recherche par plaque et VIN",
@@ -479,6 +480,27 @@
         "secure": "Se connecter en TLS dès le départ",
         "requireTls": "Exiger que le serveur passe en TLS",
         "rejectUnauthorized": "Refuser un certificat qui n'est pas valide"
+      }
+    },
+    "imap": {
+      "description": "Surveillez une boîte aux lettres sur votre propre serveur de messagerie, comme Stalwart, et classez les réponses des clients dans la boîte de réception Messages. Seuls les e-mails arrivés après la création de la connexion sont classés.",
+      "fields": {
+        "host": "Serveur",
+        "port": "Port",
+        "user": "Nom d'utilisateur",
+        "pass": "Mot de passe"
+      },
+      "settings": {
+        "mailbox": "Boîte aux lettres",
+        "mailboxHelp": "Le dossier de boîte aux lettres à surveiller, généralement INBOX. Les e-mails entrants y sont vérifiés toutes les deux minutes environ.",
+        "secure": "Se connecter en TLS dès le départ",
+        "secureHelp": "Activé pour le port 993. Désactivez-le pour un serveur qui passe en TLS sur le port 143.",
+        "rejectUnauthorized": "Refuser un certificat qui n'est pas valide",
+        "rejectUnauthorizedHelp": "Laissez activé sauf si votre serveur de messagerie utilise un certificat auto-signé auquel vous faites confiance.",
+        "markRead": "Marquer les e-mails classés comme lus",
+        "markReadHelp": "Seuls les e-mails classés ou volontairement ignorés sont marqués comme lus, afin qu'une même réponse ne soit pas revérifiée dans l'application de messagerie.",
+        "ignoreFrom": "Ignorer les e-mails de",
+        "ignoreFromHelp": "Adresses de votre propre atelier, séparées par des virgules, dont les messages ne doivent pas devenir des fils clients."
       }
     },
     "resend": {
@@ -1274,6 +1296,9 @@
     },
     "einvoice": {
       "status": "Statut de remise des factures électroniques"
+    },
+    "inbound": {
+      "poll": "Vérifier la boîte aux lettres pour les réponses"
     }
   },
   "backupAlerts": {

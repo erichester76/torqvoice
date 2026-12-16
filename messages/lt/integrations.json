@@ -58,7 +58,8 @@
       "receive": "Gaunami atsakymai"
     },
     "email": {
-      "send": "Siunčiami el. laiškai"
+      "send": "Siunčiami el. laiškai",
+      "receive": "Gaunami atsakymai"
     },
     "vehicle": {
       "lookup": "Paieška pagal numerį ir VIN",
@@ -479,6 +480,27 @@
         "secure": "Jungtis per TLS nuo pat pradžių",
         "requireTls": "Reikalauti, kad serveris pereitų prie TLS",
         "rejectUnauthorized": "Atmesti nepatikimą sertifikatą"
+      }
+    },
+    "imap": {
+      "description": "Stebėkite pašto dėžutę savo pašto serveryje, pvz., Stalwart, ir įrašykite klientų atsakymus į žinučių gautųjų aplanką. Įrašomi tik po ryšio sukūrimo gauti laiškai.",
+      "fields": {
+        "host": "Serveris",
+        "port": "Prievadas",
+        "user": "Naudotojo vardas",
+        "pass": "Slaptažodis"
+      },
+      "settings": {
+        "mailbox": "Pašto dėžutė",
+        "mailboxHelp": "Stebimas pašto dėžutės aplankas, dažniausiai INBOX. Į jį atėję laiškai tikrinami kas kelias minutes.",
+        "secure": "Jungtis per TLS nuo pat pradžių",
+        "secureHelp": "Įjungta 993 prievadui. Išjunkite serveriui, kuris 143 prievade atnaujina ryšį iki TLS.",
+        "rejectUnauthorized": "Atmesti nepatikimą sertifikatą",
+        "rejectUnauthorizedHelp": "Palikite įjungtą, nebent jūsų pašto serveris naudoja pasitikėjimą keliantį savarankiškai pasirašytą sertifikatą.",
+        "markRead": "Pažymėti įrašytus laiškus kaip perskaitytus",
+        "markReadHelp": "Kaip perskaityti žymimi tik įrašyti ar sąmoningai praleisti laiškai, kad tas pats atsakymas nebūtų tikrinamas dar kartą pašto programoje.",
+        "ignoreFrom": "Nepaisyti laiškų iš",
+        "ignoreFromHelp": "Jūsų pačių dirbtuvių adresai, atskirti kableliais, kurių žinutės neturi tapti klientų pokalbiais."
       }
     },
     "resend": {
@@ -1274,6 +1296,9 @@
     },
     "einvoice": {
       "status": "E. sąskaitų faktūrų pristatymo būsena"
+    },
+    "inbound": {
+      "poll": "Patikrinti pašto dėžutę, ar nėra atsakymų"
     }
   },
   "backupAlerts": {

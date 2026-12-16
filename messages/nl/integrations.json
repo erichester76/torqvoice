@@ -58,7 +58,8 @@
       "receive": "Antwoorden ontvangen"
     },
     "email": {
-      "send": "E-mail versturen"
+      "send": "E-mail versturen",
+      "receive": "Antwoorden ontvangen"
     },
     "vehicle": {
       "lookup": "Kenteken- en VIN-opzoeking",
@@ -479,6 +480,27 @@
         "secure": "Vanaf het begin via TLS verbinden",
         "requireTls": "Eisen dat de server overschakelt naar TLS",
         "rejectUnauthorized": "Een certificaat weigeren dat niet klopt"
+      }
+    },
+    "imap": {
+      "description": "Bekijk een mailbox op je eigen mailserver, zoals Stalwart, en leg klantantwoorden vast in de inbox van Berichten. Alleen mail die aankomt nadat de verbinding is gemaakt, wordt vastgelegd.",
+      "fields": {
+        "host": "Server",
+        "port": "Poort",
+        "user": "Gebruikersnaam",
+        "pass": "Wachtwoord"
+      },
+      "settings": {
+        "mailbox": "Mailbox",
+        "mailboxHelp": "De mailboxmap om te bekijken, meestal INBOX. Binnenkomende mail wordt elke paar minuten gecontroleerd.",
+        "secure": "Vanaf het begin via TLS verbinden",
+        "secureHelp": "Aan voor poort 993. Zet uit voor een server die op poort 143 naar TLS upgradet.",
+        "rejectUnauthorized": "Een certificaat weigeren dat niet klopt",
+        "rejectUnauthorizedHelp": "Laat aan staan tenzij je mailserver een zelfondertekend certificaat gebruikt dat je vertrouwt.",
+        "markRead": "Vastgelegde mail als gelezen markeren",
+        "markReadHelp": "Alleen mail die is vastgelegd of bewust overgeslagen, wordt als gelezen gemarkeerd, zodat hetzelfde antwoord niet opnieuw in de mailapp wordt gecontroleerd.",
+        "ignoreFrom": "Mail negeren van",
+        "ignoreFromHelp": "Adressen van je eigen werkplaats, gescheiden door komma's, waarvan berichten geen klantgesprekken mogen worden."
       }
     },
     "resend": {
@@ -1274,6 +1296,9 @@
     },
     "einvoice": {
       "status": "Afleverstatus van e-facturen"
+    },
+    "inbound": {
+      "poll": "Mailbox controleren op antwoorden"
     }
   },
   "backupAlerts": {

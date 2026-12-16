@@ -52,7 +52,7 @@ const { db, notify, store, isRestoring, demo, imap, rows, customers } = vi.hoist
     logouts: 0,
     locks: [],
     releases: 0,
-    uidValidity: 42n,
+    uidValidity: BigInt(42),
     uidNext: 101,
     searchReturn: [],
     messages: new Map(),
@@ -139,7 +139,7 @@ function resetImap() {
   imap.logouts = 0
   imap.locks.length = 0
   imap.releases = 0
-  imap.uidValidity = 42n
+  imap.uidValidity = BigInt(42)
   imap.uidNext = 101
   imap.searchReturn = []
   imap.messages = new Map()
@@ -351,7 +351,7 @@ describe('IMAP connection checks', () => {
 describe('IMAP connection baseline', () => {
   it('records the newest message when the connection is made so older mail is never filed', async () => {
     expect(connector.onConnect).toBeTypeOf('function')
-    imap.uidValidity = 42n
+    imap.uidValidity = BigInt(42)
     imap.uidNext = 101
     const { ctx, state } = context()
 
@@ -372,7 +372,7 @@ describe('IMAP connection baseline', () => {
     expect(existing.state).toEqual({ lastUid: 50, uidValidity: '42' })
 
     const recreated = context({ state: { lastUid: 50, uidValidity: '41' } })
-    imap.uidValidity = 42n
+    imap.uidValidity = BigInt(42)
     imap.uidNext = 101
     await connector.onConnect?.(recreated.ctx)
     expect(recreated.ctx.saveState).toHaveBeenCalledWith({ lastUid: 100, uidValidity: '42' })
@@ -405,7 +405,7 @@ describe('IMAP polling', () => {
     expect(imap.searches).toHaveLength(0)
 
     resetImap()
-    imap.uidValidity = 77n
+    imap.uidValidity = BigInt(77)
     imap.uidNext = 5
     const changed = context({ state: { lastUid: 10, uidValidity: '42' } })
     const changedOutcome = await connector.jobs['inbound.poll'](changed.ctx, {})

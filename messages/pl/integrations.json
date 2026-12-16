@@ -58,7 +58,8 @@
       "receive": "Odbierane odpowiedzi"
     },
     "email": {
-      "send": "Wysyłane e-maile"
+      "send": "Wysyłane e-maile",
+      "receive": "Odbierane odpowiedzi"
     },
     "vehicle": {
       "lookup": "Wyszukiwanie po tablicy i VIN",
@@ -479,6 +480,27 @@
         "secure": "Łącz przez TLS od samego początku",
         "requireTls": "Wymagaj przejścia serwera na TLS",
         "rejectUnauthorized": "Odrzucaj certyfikat, który nie przechodzi weryfikacji"
+      }
+    },
+    "imap": {
+      "description": "Obserwuj skrzynkę na własnym serwerze pocztowym, np. Stalwart, i zapisuj odpowiedzi klientów w skrzynce odbiorczej Wiadomości. Zapisywana jest tylko poczta, która dotarła po utworzeniu połączenia.",
+      "fields": {
+        "host": "Serwer",
+        "port": "Port",
+        "user": "Nazwa użytkownika",
+        "pass": "Hasło"
+      },
+      "settings": {
+        "mailbox": "Skrzynka pocztowa",
+        "mailboxHelp": "Folder skrzynki do obserwowania, zwykle INBOX. Poczta, która tam trafi, jest sprawdzana co kilka minut.",
+        "secure": "Łącz przez TLS od samego początku",
+        "secureHelp": "Włączone dla portu 993. Wyłącz dla serwera, który aktualizuje połączenie do TLS na porcie 143.",
+        "rejectUnauthorized": "Odrzucaj certyfikat, który nie przechodzi weryfikacji",
+        "rejectUnauthorizedHelp": "Pozostaw włączone, chyba że twój serwer poczty używa zaufanego certyfikatu z podpisem własnym.",
+        "markRead": "Oznaczaj zapisaną pocztę jako przeczytaną",
+        "markReadHelp": "Jako przeczytana oznaczana jest tylko poczta zapisana lub świadomie pominięta, aby ta sama odpowiedź nie była ponownie sprawdzana w aplikacji pocztowej.",
+        "ignoreFrom": "Ignoruj pocztę od",
+        "ignoreFromHelp": "Adresy twojego własnego warsztatu, oddzielone przecinkami, których wiadomości nie powinny stawać się wątkami klientów."
       }
     },
     "resend": {
@@ -1274,6 +1296,9 @@
     },
     "einvoice": {
       "status": "Status doręczenia e-faktur"
+    },
+    "inbound": {
+      "poll": "Sprawdź skrzynkę pod kątem odpowiedzi"
     }
   },
   "backupAlerts": {

@@ -58,7 +58,8 @@
       "receive": "Risposte in entrata"
     },
     "email": {
-      "send": "Email in uscita"
+      "send": "Email in uscita",
+      "receive": "Risposte in entrata"
     },
     "vehicle": {
       "lookup": "Ricerca per targa e VIN",
@@ -479,6 +480,27 @@
         "secure": "Connetti tramite TLS fin dall'inizio",
         "requireTls": "Richiedi che il server passi a TLS",
         "rejectUnauthorized": "Rifiuta un certificato che non risulta valido"
+      }
+    },
+    "imap": {
+      "description": "Tieni sotto controllo una casella su un tuo server di posta, come Stalwart, e archivia le risposte dei clienti nella posta in arrivo di Messaggi. Viene archiviata solo la posta arrivata dopo la creazione della connessione.",
+      "fields": {
+        "host": "Server",
+        "port": "Porta",
+        "user": "Nome utente",
+        "pass": "Password"
+      },
+      "settings": {
+        "mailbox": "Casella di posta",
+        "mailboxHelp": "La cartella da tenere sotto controllo, di solito INBOX. La posta in arrivo viene controllata ogni paio di minuti.",
+        "secure": "Connetti tramite TLS fin dall'inizio",
+        "secureHelp": "Attivo per la porta 993. Disattivalo per un server che passa a TLS sulla porta 143.",
+        "rejectUnauthorized": "Rifiuta un certificato che non risulta valido",
+        "rejectUnauthorizedHelp": "Lascialo attivo a meno che il tuo server di posta non usi un certificato autofirmato di cui ti fidi.",
+        "markRead": "Segna come lette le mail archiviate",
+        "markReadHelp": "Vengono segnate come lette solo le mail archiviate o saltate di proposito, così la stessa risposta non viene ricontrollata nell'app di posta.",
+        "ignoreFrom": "Ignora mail da",
+        "ignoreFromHelp": "Indirizzi della tua officina, separati da virgole, i cui messaggi non devono diventare conversazioni dei clienti."
       }
     },
     "resend": {
@@ -1274,6 +1296,9 @@
     },
     "einvoice": {
       "status": "Stato di consegna delle fatture elettroniche"
+    },
+    "inbound": {
+      "poll": "Controlla la casella per le risposte"
     }
   },
   "backupAlerts": {
