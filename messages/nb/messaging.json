@@ -30,7 +30,20 @@
     "unread": "{count} ulest",
     "markUnread": "Merk som ulest",
     "nothingToMarkUnread": "Kunden har ikke skrevet i denne samtalen ennå.",
-    "markUnreadFailed": "Kunne ikke merke samtalen som ulest."
+    "markUnreadFailed": "Kunne ikke merke samtalen som ulest.",
+    "addToExistingCustomer": "Legg til under eksisterende kunde",
+    "attach": {
+      "title": "Legg til under eksisterende kunde",
+      "descriptionSms": "Velg kunden dette telefonnummeret tilhører. Tidligere meldinger flyttes til kunden.",
+      "descriptionMessenger": "Velg kunden denne Messenger-ID-en tilhører. Tidligere meldinger flyttes til kunden.",
+      "searchPlaceholder": "Søk etter kunder",
+      "noMatches": "Ingen kunder passer søket.",
+      "noCustomers": "Ingen kunder ennå.",
+      "attachFailed": "Kunne ikke legge til avsenderen under den kunden.",
+      "phoneConfirmTitle": "Erstatte kundens telefonnummer?",
+      "phoneConfirmDescription": "{name} har allerede telefonnummeret {existingPhone}. Erstatte det med {newPhone}? Tidligere meldinger fra {newPhone} flyttes til kunden.",
+      "replacePhone": "Erstatt telefonnummer"
+    }
   },
   "email": {
     "badge": "E-post",

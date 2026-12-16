@@ -30,7 +30,20 @@
     "unread": "{count} unread",
     "markUnread": "Mark as unread",
     "nothingToMarkUnread": "The customer has not written in this conversation yet.",
-    "markUnreadFailed": "Could not mark the conversation as unread."
+    "markUnreadFailed": "Could not mark the conversation as unread.",
+    "addToExistingCustomer": "Add to existing customer",
+    "attach": {
+      "title": "Add to existing customer",
+      "descriptionSms": "Choose the customer this phone number belongs to. Their earlier messages will move to that customer.",
+      "descriptionMessenger": "Choose the customer this Messenger id belongs to. Their earlier messages will move to that customer.",
+      "searchPlaceholder": "Search customers",
+      "noMatches": "No customers match your search.",
+      "noCustomers": "No customers yet.",
+      "attachFailed": "Could not add the sender to that customer.",
+      "phoneConfirmTitle": "Replace the customer's phone number?",
+      "phoneConfirmDescription": "{name} already has the phone number {existingPhone}. Replace it with {newPhone}? Their earlier messages from {newPhone} will move to them.",
+      "replacePhone": "Replace phone number"
+    }
   },
   "email": {
     "badge": "Email",

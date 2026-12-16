@@ -236,7 +236,8 @@
     "platform_deleteUser": "Kullanıcı silindi",
     "platform_grantSuperAdmin": "Süper yönetici yetkisi verildi",
     "platform_revokeSuperAdmin": "Süper yönetici yetkisi kaldırıldı",
-    "service_cancel": "Fatura iptal edildi"
+    "service_cancel": "Fatura iptal edildi",
+    "customer_attachSender": "Gönderen müşteriye eklendi"
   },
   "summary": {
     "auth_twoFactorEnabled": "İki adımlı giriş açıldı",
@@ -434,6 +435,7 @@
     "service_cancel": "{ref} numaralı fatura iptal edildi",
     "service_cancelRefund": "{ref} numaralı fatura iptal edildi ve {amount} iade kaydedildi",
     "einvoice_send": "Fatura e-fatura olarak gönderildi",
-    "einvoice_resend": "E-fatura tekrar gönderildi"
+    "einvoice_resend": "E-fatura tekrar gönderildi",
+    "customer_attachSender": "{from}, {name} müşterisine eklendi"
   }
 }

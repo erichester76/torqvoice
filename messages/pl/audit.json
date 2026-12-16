@@ -236,7 +236,8 @@
     "platform_deleteUser": "Usunięto użytkownika",
     "platform_grantSuperAdmin": "Nadano superadmina",
     "platform_revokeSuperAdmin": "Odebrano superadmina",
-    "service_cancel": "Anulowano fakturę"
+    "service_cancel": "Anulowano fakturę",
+    "customer_attachSender": "Dodano nadawcę do klienta"
   },
   "summary": {
     "auth_twoFactorEnabled": "Włączono logowanie dwuskładnikowe",
@@ -434,6 +435,7 @@
     "service_cancel": "Anulowano fakturę {ref}",
     "service_cancelRefund": "Anulowano fakturę {ref} i zapisano zwrot {amount}",
     "einvoice_send": "Wysłano fakturę jako e-fakturę",
-    "einvoice_resend": "Ponownie wysłano e-fakturę"
+    "einvoice_resend": "Ponownie wysłano e-fakturę",
+    "customer_attachSender": "Dodano {from} do klienta {name}"
   }
 }

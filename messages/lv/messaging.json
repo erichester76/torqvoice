@@ -30,7 +30,20 @@
     "unread": "Neizlasītas: {count}",
     "markUnread": "Atzīmēt kā neizlasītu",
     "nothingToMarkUnread": "Klients šajā sarunā vēl nav rakstījis.",
-    "markUnreadFailed": "Sarunu nevarēja atzīmēt kā neizlasītu."
+    "markUnreadFailed": "Sarunu nevarēja atzīmēt kā neizlasītu.",
+    "addToExistingCustomer": "Pievienot esošam klientam",
+    "attach": {
+      "title": "Pievienot esošam klientam",
+      "descriptionSms": "Izvēlieties klientu, kuram pieder šis tālruņa numurs. Iepriekšējās ziņas tiks pārvietotas pie šī klienta.",
+      "descriptionMessenger": "Izvēlieties klientu, kuram pieder šis Messenger ID. Iepriekšējās ziņas tiks pārvietotas pie šī klienta.",
+      "searchPlaceholder": "Meklēt klientus",
+      "noMatches": "Neviens klients neatbilst meklēšanai.",
+      "noCustomers": "Vēl nav neviena klienta.",
+      "attachFailed": "Neizdevās pievienot sūtītāju šim klientam.",
+      "phoneConfirmTitle": "Aizstāt klienta tālruņa numuru?",
+      "phoneConfirmDescription": "{name} jau ir tālruņa numurs {existingPhone}. Aizstāt to ar {newPhone}? Iepriekšējās ziņas no {newPhone} tiks pārvietotas pie šī klienta.",
+      "replacePhone": "Aizstāt tālruņa numuru"
+    }
   },
   "email": {
     "badge": "E-pasts",

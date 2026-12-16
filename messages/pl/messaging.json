@@ -30,7 +30,20 @@
     "unread": "{count} nieprzeczytane",
     "markUnread": "Oznacz jako nieprzeczytane",
     "nothingToMarkUnread": "Klient jeszcze nic nie napisał w tej rozmowie.",
-    "markUnreadFailed": "Nie udało się oznaczyć rozmowy jako nieprzeczytanej."
+    "markUnreadFailed": "Nie udało się oznaczyć rozmowy jako nieprzeczytanej.",
+    "addToExistingCustomer": "Dodaj do istniejącego klienta",
+    "attach": {
+      "title": "Dodaj do istniejącego klienta",
+      "descriptionSms": "Wybierz klienta, do którego należy ten numer telefonu. Jego wcześniejsze wiadomości zostaną przeniesione do tego klienta.",
+      "descriptionMessenger": "Wybierz klienta, do którego należy ten identyfikator Messenger. Jego wcześniejsze wiadomości zostaną przeniesione do tego klienta.",
+      "searchPlaceholder": "Szukaj klientów",
+      "noMatches": "Żaden klient nie pasuje do wyszukiwania.",
+      "noCustomers": "Brak klientów.",
+      "attachFailed": "Nie udało się dodać nadawcy do tego klienta.",
+      "phoneConfirmTitle": "Zastąpić numer telefonu klienta?",
+      "phoneConfirmDescription": "{name} ma już numer telefonu {existingPhone}. Zastąpić go numerem {newPhone}? Wcześniejsze wiadomości z {newPhone} zostaną przeniesione do tego klienta.",
+      "replacePhone": "Zastąp numer telefonu"
+    }
   },
   "email": {
     "badge": "E-mail",

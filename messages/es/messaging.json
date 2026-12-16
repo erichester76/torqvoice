@@ -30,7 +30,20 @@
     "unread": "{count} sin leer",
     "markUnread": "Marcar como no leído",
     "nothingToMarkUnread": "El cliente aún no ha escrito en esta conversación.",
-    "markUnreadFailed": "No se pudo marcar la conversación como no leída."
+    "markUnreadFailed": "No se pudo marcar la conversación como no leída.",
+    "addToExistingCustomer": "Añadir a cliente existente",
+    "attach": {
+      "title": "Añadir a cliente existente",
+      "descriptionSms": "Elige el cliente al que pertenece este número de teléfono. Sus mensajes anteriores se moverán a ese cliente.",
+      "descriptionMessenger": "Elige el cliente al que pertenece este id de Messenger. Sus mensajes anteriores se moverán a ese cliente.",
+      "searchPlaceholder": "Buscar clientes",
+      "noMatches": "Ningún cliente coincide con tu búsqueda.",
+      "noCustomers": "Aún no hay clientes.",
+      "attachFailed": "No se pudo añadir el remitente a ese cliente.",
+      "phoneConfirmTitle": "¿Reemplazar el teléfono del cliente?",
+      "phoneConfirmDescription": "{name} ya tiene el número de teléfono {existingPhone}. ¿Reemplazarlo por {newPhone}? Sus mensajes anteriores de {newPhone} se moverán a él.",
+      "replacePhone": "Reemplazar teléfono"
+    }
   },
   "email": {
     "badge": "Correo",

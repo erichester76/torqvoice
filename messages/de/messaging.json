@@ -30,7 +30,20 @@
     "unread": "{count} ungelesen",
     "markUnread": "Als ungelesen markieren",
     "nothingToMarkUnread": "Der Kunde hat in dieser Unterhaltung noch nicht geschrieben.",
-    "markUnreadFailed": "Die Unterhaltung konnte nicht als ungelesen markiert werden."
+    "markUnreadFailed": "Die Unterhaltung konnte nicht als ungelesen markiert werden.",
+    "addToExistingCustomer": "Zu bestehendem Kunden hinzufügen",
+    "attach": {
+      "title": "Zu bestehendem Kunden hinzufügen",
+      "descriptionSms": "Wählen Sie den Kunden, zu dem diese Telefonnummer gehört. Frühere Nachrichten werden zu diesem Kunden verschoben.",
+      "descriptionMessenger": "Wählen Sie den Kunden, zu dem diese Messenger-ID gehört. Frühere Nachrichten werden zu diesem Kunden verschoben.",
+      "searchPlaceholder": "Kunden suchen",
+      "noMatches": "Keine Kunden entsprechen Ihrer Suche.",
+      "noCustomers": "Noch keine Kunden.",
+      "attachFailed": "Der Absender konnte nicht zu diesem Kunden hinzugefügt werden.",
+      "phoneConfirmTitle": "Telefonnummer des Kunden ersetzen?",
+      "phoneConfirmDescription": "{name} hat bereits die Telefonnummer {existingPhone}. Durch {newPhone} ersetzen? Frühere Nachrichten von {newPhone} werden zu diesem Kunden verschoben.",
+      "replacePhone": "Telefonnummer ersetzen"
+    }
   },
   "email": {
     "badge": "E-Mail",

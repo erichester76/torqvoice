@@ -236,7 +236,8 @@
     "platform_deleteUser": "Usuario eliminado",
     "platform_grantSuperAdmin": "Superadministrador concedido",
     "platform_revokeSuperAdmin": "Superadministrador retirado",
-    "service_cancel": "Factura anulada"
+    "service_cancel": "Factura anulada",
+    "customer_attachSender": "Remitente añadido al cliente"
   },
   "summary": {
     "auth_twoFactorEnabled": "Activó el inicio de sesión en dos pasos",
@@ -434,6 +435,7 @@
     "service_cancel": "Factura {ref} anulada",
     "service_cancelRefund": "Factura {ref} anulada y reembolso de {amount} registrado",
     "einvoice_send": "Factura enviada como factura electrónica",
-    "einvoice_resend": "Factura electrónica reenviada"
+    "einvoice_resend": "Factura electrónica reenviada",
+    "customer_attachSender": "Añadió {from} al cliente {name}"
   }
 }
