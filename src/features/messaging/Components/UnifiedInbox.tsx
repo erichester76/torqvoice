@@ -16,6 +16,7 @@ import {
   Plus,
   Search,
   Trash2,
+  User,
 } from 'lucide-react'
 import { useConfirm } from '@/components/confirm-dialog'
 import { Button } from '@/components/ui/button'
@@ -129,6 +130,7 @@ export function UnifiedInbox({
   const t = useTranslations('messaging.inbox')
   const te = useTranslations('messaging.email')
   const tp = useTranslations('messaging.portal')
+  const tcm = useTranslations('common.contextMenu')
   const router = useRouter()
   const [threads, setThreads] = useState(initialThreads)
   const [cursor, setCursor] = useState<string | null>(initialCursor)
@@ -506,58 +508,81 @@ export function UnifiedInbox({
               const isInbound = thread.lastDirection === 'inbound'
               const isUnread = thread.unread > 0
               return (
-                <button
+                <div
                   key={thread.key}
-                  type="button"
-                  onClick={() => select(thread)}
                   className={cn(
-                    'w-full border-b px-3 py-2.5 text-left transition-colors hover:bg-muted/50',
+                    'flex items-stretch border-b transition-colors hover:bg-muted/50',
                     selected?.key === thread.key && 'bg-muted'
                   )}
                 >
-                  <div className="flex items-center gap-3">
-                    <div
-                      className={cn(
-                        'flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-xs font-semibold',
-                        avatarTint(thread.customerId ?? thread.contact)
-                      )}
-                    >
-                      {initials(thread.name)}
-                    </div>
-                    <div className="min-w-0 flex-1">
-                      <div className="flex items-baseline justify-between gap-2">
-                        <span
-                          className={cn(
-                            'truncate text-sm',
-                            isUnread ? 'font-semibold' : 'font-medium'
-                          )}
-                        >
-                          {thread.name}
-                        </span>
-                        <ChannelBadge channel={thread.channel} />
-                      </div>
-                      <div className="mt-0.5 flex items-center gap-2">
-                        <p
-                          className={cn(
-                            'min-w-0 flex-1 truncate text-xs',
-                            isInbound ? 'text-foreground' : 'text-muted-foreground',
-                            isUnread && 'font-medium'
-                          )}
-                        >
-                          {thread.lastMessage}
-                        </p>
-                        {/* Waiting messages get a primary dot; the count is
-                            on the sidebar, where it sums every thread. */}
-                        {isUnread && (
-                          <span
-                            aria-label={t('unread', { count: thread.unread })}
-                            className="size-2 shrink-0 rounded-full bg-primary"
-                          />
+                  <button
+                    type="button"
+                    onClick={() => select(thread)}
+                    className="min-w-0 flex-1 px-3 py-2.5 text-left"
+                  >
+                    <div className="flex items-center gap-3">
+                      <div
+                        className={cn(
+                          'flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-xs font-semibold',
+                          avatarTint(thread.customerId ?? thread.contact)
                         )}
+                      >
+                        {initials(thread.name)}
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-baseline justify-between gap-2">
+                          <span
+                            className={cn(
+                              'truncate text-sm',
+                              isUnread ? 'font-semibold' : 'font-medium'
+                            )}
+                          >
+                            {thread.name}
+                          </span>
+                          <ChannelBadge channel={thread.channel} />
+                        </div>
+                        <div className="mt-0.5 flex items-center gap-2">
+                          <p
+                            className={cn(
+                              'min-w-0 flex-1 truncate text-xs',
+                              isInbound ? 'text-foreground' : 'text-muted-foreground',
+                              isUnread && 'font-medium'
+                            )}
+                          >
+                            {thread.lastMessage}
+                          </p>
+                          {/* Waiting messages get a primary dot; the count is
+                            on the sidebar, where it sums every thread. */}
+                          {isUnread && (
+                            <span
+                              aria-label={t('unread', { count: thread.unread })}
+                              className="size-2 shrink-0 rounded-full bg-primary"
+                            />
+                          )}
+                        </div>
                       </div>
                     </div>
-                  </div>
-                </button>
+                  </button>
+                  {/* Beside the row, not inside it: a control inside the
+                      button is invalid markup and would select the thread
+                      instead of opening the customer. */}
+                  {thread.customerId ? (
+                    <Button
+                      variant="ghost"
+                      size="icon-sm"
+                      className="my-auto mr-1 shrink-0"
+                      asChild
+                    >
+                      <Link
+                        href={`/customers/${thread.customerId}`}
+                        aria-label={`${tcm('openCustomer')}, ${thread.name}`}
+                        title={tcm('openCustomer')}
+                      >
+                        <User />
+                      </Link>
+                    </Button>
+                  ) : null}
+                </div>
               )
             })
           )}
@@ -599,11 +624,28 @@ export function UnifiedInbox({
               </Button>
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-2">
-                  <span className="truncate text-sm font-medium">{selected.name}</span>
+                  {selected.customerId ? (
+                    <Link
+                      href={`/customers/${selected.customerId}`}
+                      className="truncate rounded-sm text-sm font-medium underline-offset-2 outline-none hover:underline focus-visible:ring-[3px] focus-visible:ring-ring-soft"
+                    >
+                      {selected.name}
+                    </Link>
+                  ) : (
+                    <span className="truncate text-sm font-medium">{selected.name}</span>
+                  )}
                   <ChannelBadge channel={selected.channel} withIcon />
                 </div>
                 <p className="truncate text-xs text-muted-foreground">{selected.contact}</p>
               </div>
+              {selected.customerId ? (
+                <Link
+                  href={`/customers/${selected.customerId}`}
+                  className="shrink-0 rounded-sm text-xs font-medium text-muted-foreground underline-offset-2 outline-none transition-colors hover:text-foreground hover:underline focus-visible:ring-[3px] focus-visible:ring-ring-soft"
+                >
+                  {tcm('openCustomer')}
+                </Link>
+              ) : null}
               {(selected.customerId ||
                 selected.channel === 'sms' ||
                 selected.channel === 'whatsapp' ||
