@@ -23,7 +23,11 @@ vi.mock('@/lib/notify', () => ({ notify }))
 vi.mock('@/lib/backup/freeze', () => ({ isRestoring: vi.fn(() => false) }))
 vi.mock('@/features/integrations/Lib/messaging', () => messaging)
 
-import { claimSmsMessagesForCustomer, recordInboundSms } from '@/lib/sms-inbound'
+import {
+  claimMessengerMessagesForCustomer,
+  claimSmsMessagesForCustomer,
+  recordInboundSms,
+} from '@/lib/sms-inbound'
 import { POST as vonagePost } from '@/app/api/webhooks/sms/vonage/route'
 import { POST as twilioPost } from '@/app/api/webhooks/sms/twilio/route'
 
@@ -116,6 +120,57 @@ describe('recordInboundSms', () => {
 
     expect(lookedUpNumbers()).toEqual(expect.arrayContaining(['91234567', '091234567']))
   })
+
+  it('matches a Messenger sender by page-scoped id and does not treat it as a phone', async () => {
+    db.customer.findFirst.mockImplementation(async (args: { where: { messengerPsid?: string } }) =>
+      args.where.messengerPsid === '15551234567' ? { id: 'cust_m', name: 'Pat' } : null
+    )
+
+    await recordInboundSms(ORG, {
+      from: 'messenger:15551234567',
+      to: 'messenger:999000',
+      body: 'Is it ready?',
+    })
+
+    expect(db.customer.findFirst).toHaveBeenCalledWith({
+      where: { organizationId: ORG, messengerPsid: '15551234567' },
+      select: { id: true, name: true },
+    })
+    // Digits inside the id must not be compared to customer phone numbers.
+    expect(db.$queryRaw).not.toHaveBeenCalled()
+    expect(db.smsMessage.updateMany).not.toHaveBeenCalled()
+    expect(db.smsMessage.create.mock.calls[0][0].data).toMatchObject({
+      direction: 'inbound',
+      fromNumber: 'messenger:15551234567',
+      toNumber: 'messenger:999000',
+      customerId: 'cust_m',
+    })
+    expect(notify.mock.calls[0][0]).toMatchObject({
+      title: 'New Messenger message',
+      message: 'Pat: Is it ready?',
+      entityUrl: '/messages?channel=messenger&customerId=cust_m',
+    })
+  })
+
+  it('keeps an unknown Messenger sender on a Messenger thread, not a phone thread', async () => {
+    await recordInboundSms(ORG, {
+      from: 'messenger:15559876543',
+      to: 'messenger:999000',
+      body: 'Hello',
+    })
+
+    expect(db.$queryRaw).not.toHaveBeenCalled()
+    expect(db.smsMessage.create.mock.calls[0][0].data).toMatchObject({
+      fromNumber: 'messenger:15559876543',
+      toNumber: 'messenger:999000',
+      customerId: undefined,
+    })
+    expect(notify.mock.calls[0][0]).toMatchObject({
+      title: 'New Messenger message',
+      message: 'Messenger: Hello',
+      entityUrl: '/messages?channel=messenger&contact=messenger%3A15559876543',
+    })
+  })
 })
 
 describe('the Vonage webhook', () => {
@@ -161,6 +216,38 @@ describe('the Twilio webhook', () => {
       providerMsgId: 'SM1',
     })
   })
+
+  it('files a Messenger address without turning it into a phone number', async () => {
+    db.customer.findFirst.mockImplementation(async (args: { where: { messengerPsid?: string } }) =>
+      args.where.messengerPsid === '4242' ? { id: 'cust_m', name: 'Pat' } : null
+    )
+
+    await twilioPost(
+      new Request('http://app.test/api/webhooks/sms/twilio?org_secret=s', {
+        method: 'POST',
+        headers: { 'content-type': 'application/x-www-form-urlencoded' },
+        body: new URLSearchParams({
+          From: 'messenger:4242',
+          To: 'messenger:111',
+          Body: 'Hi from the page',
+          MessageSid: 'SM9',
+        }).toString(),
+      })
+    )
+
+    expect(db.customer.findFirst).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: { organizationId: ORG, messengerPsid: '4242' },
+      })
+    )
+    expect(db.$queryRaw).not.toHaveBeenCalled()
+    expect(db.smsMessage.create.mock.calls[0][0].data).toMatchObject({
+      fromNumber: 'messenger:4242',
+      toNumber: 'messenger:111',
+      customerId: 'cust_m',
+      providerMsgId: 'SM9',
+    })
+  })
 })
 
 describe('claimSmsMessagesForCustomer', () => {
@@ -178,6 +265,37 @@ describe('claimSmsMessagesForCustomer', () => {
 
   it('does nothing for a customer without a number', async () => {
     expect(await claimSmsMessagesForCustomer(ORG, 'cust_9', '  ')).toEqual({ claimed: 0 })
+    expect(db.smsMessage.updateMany).not.toHaveBeenCalled()
+  })
+
+  it('does not run a Messenger address through phone variants', async () => {
+    expect(await claimSmsMessagesForCustomer(ORG, 'cust_9', 'messenger:4242')).toEqual({
+      claimed: 0,
+    })
+    expect(db.smsMessage.updateMany).not.toHaveBeenCalled()
+  })
+})
+
+describe('claimMessengerMessagesForCustomer', () => {
+  it('moves messages stored under messenger:<id> onto the new customer', async () => {
+    const result = await claimMessengerMessagesForCustomer(ORG, 'cust_9', 'messenger:4242')
+
+    expect(result).toEqual({ claimed: 2 })
+    expect(db.smsMessage.updateMany).toHaveBeenCalledWith({
+      where: {
+        organizationId: ORG,
+        customerId: null,
+        OR: [
+          { direction: 'inbound', fromNumber: 'messenger:4242' },
+          { direction: 'outbound', toNumber: 'messenger:4242' },
+        ],
+      },
+      data: { customerId: 'cust_9' },
+    })
+  })
+
+  it('does nothing when there is no page-scoped id', async () => {
+    expect(await claimMessengerMessagesForCustomer(ORG, 'cust_9', '  ')).toEqual({ claimed: 0 })
     expect(db.smsMessage.updateMany).not.toHaveBeenCalled()
   })
 })
