@@ -70,6 +70,15 @@ export const BACKUP_ENTITIES: readonly BackupEntity[] = [
     restore: 'replace',
     clearOrder: 88,
   },
+  // Texts the workshop inserts while composing an SMS. They travel with
+  // settings, beside the eight system messages those settings already hold.
+  {
+    model: 'SmsTemplate',
+    key: 'smsTemplates',
+    option: 'settings',
+    restore: 'replace',
+    clearOrder: 87,
+  },
   // What issued invoices were issued with. Service records point at these
   // with Restrict, so they clear only after every service record has.
   {

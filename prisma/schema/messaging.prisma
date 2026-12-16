@@ -45,6 +45,24 @@ model SmsMessage {
   @@map("sms_messages")
 }
 
+/// A reusable text the workshop inserts while composing an SMS.
+///
+/// The eight system messages (invoice, quote, inspection, status, payment)
+/// stay in AppSetting. Nothing here is seeded from them, and opt-in or HELP
+/// wording is not a row: that copy stays a translated string.
+model SmsTemplate {
+  id             String       @id @default(cuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  name           String
+  body           String
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  @@unique([organizationId, name])
+  @@map("sms_templates")
+}
+
 model TelegramMessage {
   id                String    @id @default(cuid())
   direction         String // "inbound" | "outbound"

@@ -513,6 +513,17 @@ export function ServicePageClient({
     formState,
   })
 
+  const jobVehicle = record.vehicle ? vehicleName(record.vehicle) : record.title
+  const jobTemplateValues = {
+    vehicle: jobVehicle || undefined,
+    invoice_number: record.invoiceNumber || `#${record.id.slice(-8).toUpperCase()}`,
+    share_link:
+      record.publicToken && typeof window !== 'undefined'
+        ? `${window.location.origin}/share/invoice/${organizationId}/${record.publicToken}`
+        : undefined,
+    amount: actions.paymentNotifyAmount || undefined,
+  }
+
   const confirmComplete = useConfirm()
 
   /**
@@ -1109,6 +1120,7 @@ export function ServicePageClient({
                   emailEnabled={emailEnabled}
                   relatedEntityType="service-record"
                   relatedEntityId={record.id}
+                  variables={jobTemplateValues}
                 />
                 <NotifyCustomerDialog
                   open={showNotifyDialog}
@@ -1121,6 +1133,7 @@ export function ServicePageClient({
                   emailEnabled={emailEnabled}
                   relatedEntityType="service-record"
                   relatedEntityId={record.id}
+                  variables={jobTemplateValues}
                 />
               </>
             )}

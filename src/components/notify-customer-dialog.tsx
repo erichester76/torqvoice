@@ -16,7 +16,10 @@ import { Label } from '@/components/ui/label'
 import { Loader2, Mail, MessageSquare, Send } from 'lucide-react'
 import { toast } from 'sonner'
 import { sendSmsToCustomer } from '@/features/sms/Actions/smsActions'
+import { SmsTemplateMenu } from '@/features/sms/Components/SmsTemplateMenu'
+import { useSmsTemplateInsert } from '@/features/sms/Components/useSmsTemplateInsert'
 import { sendNotificationEmail } from '@/features/email/Actions/emailActions'
+import { vehicleName } from '@/lib/vehicle-name'
 import { useTranslations } from 'next-intl'
 
 interface NotifyCustomerDialogProps {
@@ -45,6 +48,12 @@ interface NotifyCustomerDialogProps {
   emailEnabled: boolean
   relatedEntityType?: string
   relatedEntityId?: string
+  /**
+   * Tokens this job can fill, besides the customer's name. A share link
+   * passed here is what lets a template that contains `{share_link}` be
+   * offered; without it that template stays off this screen.
+   */
+  variables?: Partial<Record<string, string | null | undefined>>
 }
 
 export function NotifyCustomerDialog({
@@ -58,8 +67,11 @@ export function NotifyCustomerDialog({
   emailEnabled,
   relatedEntityType,
   relatedEntityId,
+  variables,
 }: NotifyCustomerDialogProps) {
   const [message, setMessage] = useState(defaultMessage)
+  const insert = useSmsTemplateInsert(message, setMessage)
+  const namedVehicle = vehicle ? vehicleName(vehicle) : ''
   const [sendSms, setSendSms] = useState(false)
   const [sendEmail, setSendEmail] = useState(false)
   const [sending, setSending] = useState(false)
@@ -146,9 +158,25 @@ export function NotifyCustomerDialog({
         </DialogHeader>
 
         <div className="space-y-4">
+          <div className="flex justify-end">
+            <SmsTemplateMenu
+              className="h-7 px-2 text-xs text-muted-foreground"
+              variables={{
+                customer_name: customer.name,
+                ...(namedVehicle ? { vehicle: namedVehicle } : {}),
+                ...variables,
+              }}
+              onBeforeOpen={insert.remember}
+              onPick={insert.onPick}
+            />
+          </div>
           <Textarea
+            ref={insert.ref}
             value={message}
             onChange={(e) => setMessage(e.target.value)}
+            onSelect={insert.remember}
+            onKeyUp={insert.remember}
+            onClick={insert.remember}
             rows={4}
             className="resize-none"
           />

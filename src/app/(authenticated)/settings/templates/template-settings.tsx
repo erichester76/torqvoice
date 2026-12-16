@@ -36,6 +36,10 @@ import {
   setDocumentDesignRule,
 } from '@/features/invoice-designer/Actions/documentDesignActions'
 import { Textarea } from '@/components/ui/textarea'
+import {
+  UserSmsTemplates,
+  type UserSmsTemplateRow,
+} from '@/features/sms/Components/UserSmsTemplates'
 import { type InvoiceLayoutConfig } from '@/features/settings/Schema/invoiceLayoutSchema'
 
 interface TemplateValues {
@@ -559,6 +563,7 @@ export function TemplateSettings({
   smsEnabled = false,
   initialSmsTemplates = {},
   smsDefaults = {},
+  userSmsTemplates = [],
   logoUrl,
   workshop,
   invoiceLayoutConfig,
@@ -576,6 +581,8 @@ export function TemplateSettings({
   initialSmsTemplates?: Record<string, string>
   /** Reset restores these, in the workshop's language rather than the viewer's. */
   smsDefaults?: Record<string, string>
+  /** Texts this workshop wrote, separate from the eight system messages. */
+  userSmsTemplates?: UserSmsTemplateRow[]
   logoUrl?: string
   workshop?: WorkshopPreviewInfo
   invoiceLayoutConfig?: InvoiceLayoutConfig
@@ -802,6 +809,7 @@ export function TemplateSettings({
               </Button>
             </div>
           </SaveButton>
+          <UserSmsTemplates templates={userSmsTemplates} />
         </>
       ) : (
         <>

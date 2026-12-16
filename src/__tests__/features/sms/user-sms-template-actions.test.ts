@@ -18,7 +18,7 @@ vi.mock('@/lib/cached-session', () => ({
 vi.mock('next/cache', () => ({ revalidatePath: vi.fn(), revalidateTag: vi.fn() }))
 vi.mock('next/headers', () => ({ headers: async () => new Headers() }))
 vi.mock('@/lib/audit', () => ({
-  logAudit: vi.fn(),
+  logAudit: vi.fn(async () => undefined),
   auditDetails: (key: string) => ({ key }),
 }))
 vi.mock('@/lib/demo', () => ({
@@ -97,7 +97,7 @@ describe('creating a template', () => {
 
     expect(result.success).toBe(true)
     expect(result.data).toMatchObject({ id: 't1', name: 'Closed Friday' })
-    expect(vi.mocked(db.smsTemplate.create).mock.calls[0][0].data).toEqual({
+    expect(vi.mocked(db.smsTemplate.create).mock.calls[0]?.[0]?.data).toEqual({
       organizationId: ORG,
       name: 'Closed Friday',
       body: 'Hello {customer_name}, we are closed Friday.',
@@ -129,7 +129,7 @@ describe('creating a template', () => {
     expect(result.success).toBe(false)
     expect(result.error).toBe('duplicate_name')
     expect(db.smsTemplate.create).not.toHaveBeenCalled()
-    expect(vi.mocked(db.smsTemplate.findFirst).mock.calls[0][0].where).toEqual({
+    expect(vi.mocked(db.smsTemplate.findFirst).mock.calls[0]?.[0]?.where).toEqual({
       organizationId: ORG,
       name: 'Closed Friday',
     })
@@ -163,9 +163,9 @@ describe('changing and removing a template', () => {
     })
 
     expect(result.success).toBe(true)
-    const write = vi.mocked(db.smsTemplate.updateMany).mock.calls[0][0]
-    expect(write.where).toEqual({ id: 't1', organizationId: ORG })
-    expect(write.data).toEqual({ name: 'Holiday hours', body: 'We are closed Friday.' })
+    const write = vi.mocked(db.smsTemplate.updateMany).mock.calls[0]?.[0]
+    expect(write?.where).toEqual({ id: 't1', organizationId: ORG })
+    expect(write?.data).toEqual({ name: 'Holiday hours', body: 'We are closed Friday.' })
   })
 
   it('does not change a template that belongs to another workshop', async () => {
@@ -180,7 +180,7 @@ describe('changing and removing a template', () => {
     expect(result.success).toBe(false)
     expect(result.error).toBe('not_found')
     expect(db.smsTemplate.updateMany).not.toHaveBeenCalled()
-    expect(vi.mocked(db.smsTemplate.findFirst).mock.calls[0][0].where).toEqual({
+    expect(vi.mocked(db.smsTemplate.findFirst).mock.calls[0]?.[0]?.where).toEqual({
       id: 'theirs',
       organizationId: ORG,
     })
@@ -191,7 +191,7 @@ describe('changing and removing a template', () => {
 
     const removed = await deleteUserSmsTemplate({ id: 't1' })
     expect(removed.success).toBe(true)
-    expect(vi.mocked(db.smsTemplate.deleteMany).mock.calls[0][0].where).toEqual({
+    expect(vi.mocked(db.smsTemplate.deleteMany).mock.calls[0]?.[0]?.where).toEqual({
       id: 't1',
       organizationId: ORG,
     })
@@ -219,7 +219,7 @@ describe('listing templates', () => {
     ])
     expect(result.data?.companyName).toBe('Egeland Auto')
     expect(result.data?.currentUser).toBe('Ada Berg')
-    expect(vi.mocked(db.smsTemplate.findMany).mock.calls[0][0]).toMatchObject({
+    expect(vi.mocked(db.smsTemplate.findMany).mock.calls[0]?.[0]).toMatchObject({
       where: { organizationId: ORG },
     })
   })

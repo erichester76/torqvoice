@@ -137,7 +137,9 @@ describe('deleting', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Delete Closed Friday' }))
     const confirm = await screen.findByRole('alertdialog')
-    expect(within(confirm).getByRole('heading', { name: 'Delete Closed Friday?' })).toBeInTheDocument()
+    expect(
+      within(confirm).getByRole('heading', { name: 'Delete Closed Friday?' })
+    ).toBeInTheDocument()
     fireEvent.click(within(confirm).getByRole('button', { name: 'Cancel' }))
 
     expect(deleteUserSmsTemplate).not.toHaveBeenCalled()

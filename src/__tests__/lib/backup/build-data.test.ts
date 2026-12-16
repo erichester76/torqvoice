@@ -87,6 +87,7 @@ describe('organisation scope', () => {
       'settings',
       'documentDesigns',
       'emailTemplates',
+      'smsTemplates',
       'customers',
       'documentDesignSnapshots',
       'documentAssetSnapshots',

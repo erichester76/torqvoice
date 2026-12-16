@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
 import { handleGated } from '@/components/upgrade-gate'
 import { SmsTemplateMenu } from './SmsTemplateMenu'
+import { useSmsTemplateInsert } from './useSmsTemplateInsert'
 import { Loader2, Send, MessageSquare, ChevronUp, Trash2 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { sendSmsToCustomer, getConversation, deleteSmsMessage } from '../Actions/smsActions'
@@ -53,6 +54,7 @@ export function SmsConversation({
   const [messages, setMessages] = useState<Message[]>(initialMessages)
   const [nextCursor, setNextCursor] = useState<string | null>(initialNextCursor)
   const [newMessage, setNewMessage] = useState('')
+  const insert = useSmsTemplateInsert(newMessage, setNewMessage)
   const [mounted, setMounted] = useState(false)
   const confirm = useConfirm()
 
@@ -297,7 +299,9 @@ export function SmsConversation({
         <div className="mb-1.5 flex items-center justify-between">
           <SmsTemplateMenu
             className="h-7 px-2 text-xs text-muted-foreground"
-            onPick={(body) => setNewMessage((current) => (current ? `${current}\n${body}` : body))}
+            variables={{ customer_name: customerName }}
+            onBeforeOpen={insert.remember}
+            onPick={insert.onPick}
           />
           {newMessage.length > 0 && (
             <span className="text-[10px] text-muted-foreground tabular-nums">
@@ -307,10 +311,14 @@ export function SmsConversation({
         </div>
         <div className="flex items-end gap-2">
           <Textarea
+            ref={insert.ref}
             placeholder={t('placeholder', { name: customerName })}
             value={newMessage}
             onChange={(e) => setNewMessage(e.target.value)}
+            onSelect={insert.remember}
+            onClick={insert.remember}
             onKeyDown={handleKeyDown}
+            onKeyUp={insert.remember}
             rows={2}
             className="resize-none"
           />

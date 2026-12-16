@@ -6,6 +6,7 @@
  */
 
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { ConfirmProvider } from '@/components/confirm-dialog'
 
@@ -83,7 +84,7 @@ beforeEach(() => {
 
 async function openMenu() {
   const button = await screen.findByRole('button', { name: 'Templates' })
-  fireEvent.click(button)
+  await userEvent.click(button)
   return screen.findByRole('menu')
 }
 
@@ -102,7 +103,7 @@ describe('the template menu', () => {
       'Your vehicle is ready for pickup!',
     ])
 
-    fireEvent.click(screen.getByRole('menuitem', { name: 'Hello' }))
+    await userEvent.click(screen.getByRole('menuitem', { name: 'Hello' }))
     expect(onPick).toHaveBeenCalledWith('Hello Ada Berg')
   })
 
@@ -117,7 +118,11 @@ describe('the template menu', () => {
     })
     getSmsTemplates.mockResolvedValue({
       success: true,
-      data: { templates: { 'sms.template.invoiceReady': 'Invoice ready: {share_link}' }, companyName: '', currentUser: '' },
+      data: {
+        templates: { 'sms.template.invoiceReady': 'Invoice ready: {share_link}' },
+        companyName: '',
+        currentUser: '',
+      },
     })
 
     render(<SmsTemplateMenu onPick={vi.fn()} />)
@@ -137,7 +142,7 @@ describe('a new message', () => {
       />
     )
 
-    const box = await screen.findByLabelText('Message')
+    const box = (await screen.findByLabelText('Message')) as HTMLTextAreaElement
     fireEvent.change(box, { target: { value: 'Note: ' } })
     // The menu takes focus when it opens, so the caret has to be the one the
     // workshop left in the box, not wherever focus went.
@@ -145,7 +150,7 @@ describe('a new message', () => {
     fireEvent.select(box)
 
     await openMenu()
-    fireEvent.click(screen.getByRole('menuitem', { name: 'Closed Friday' }))
+    await userEvent.click(screen.getByRole('menuitem', { name: 'Closed Friday' }))
 
     expect(box).toHaveValue('Note: We are closed Friday.')
   })
@@ -179,14 +184,16 @@ describe('a job that knows the link', () => {
   it('keeps the system text and can insert a template that needs the link', async () => {
     show({ share_link: 'https://app.test/share/invoice/1', vehicle: '2019 Ford Edge' })
 
-    const box = screen.getByDisplayValue('Work has started on your vehicle.')
+    const box = screen.getByDisplayValue(
+      'Work has started on your vehicle.'
+    ) as HTMLTextAreaElement
     box.focus()
     box.setSelectionRange(box.value.length, box.value.length)
     fireEvent.select(box)
 
     await openMenu()
     expect(screen.getByRole('menuitem', { name: 'Invoice link' })).toBeInTheDocument()
-    fireEvent.click(screen.getByRole('menuitem', { name: 'Invoice link' }))
+    await userEvent.click(screen.getByRole('menuitem', { name: 'Invoice link' }))
 
     // The status text the job prepared stays. The link is inserted at the caret.
     expect(box).toHaveValue(

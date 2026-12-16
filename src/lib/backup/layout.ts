@@ -27,6 +27,7 @@ export const BACKUP_LAYOUT: Record<string, LayoutNode> = {
   settings: { model: 'AppSetting' },
   documentDesigns: { model: 'DocumentDesign' },
   emailTemplates: { model: 'EmailTemplate' },
+  smsTemplates: { model: 'SmsTemplate' },
   customers: { model: 'Customer' },
   documentDesignSnapshots: { model: 'DocumentDesignSnapshot' },
   documentAssetSnapshots: { model: 'DocumentAssetSnapshot' },
