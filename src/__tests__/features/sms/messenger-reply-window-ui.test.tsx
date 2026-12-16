@@ -4,7 +4,7 @@
  * customer has never written on Messenger. When the customer has a phone the
  * notice suggests SMS instead.
  */
-import { act, fireEvent, render, screen } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { ConfirmProvider } from '@/components/confirm-dialog'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -134,9 +134,33 @@ describe('Messenger reply window in the conversation', () => {
   })
 })
 
-it('keeps the typed text out of a locked Messenger composer', () => {
-  renderMessenger({ initialLastInboundAt: null })
-  const box = screen.getByPlaceholderText('Waiting for the customer to message you on Messenger')
-  fireEvent.change(box, { target: { value: 'Should not send' } })
-  expect(sendMessengerToCustomer).not.toHaveBeenCalled()
+it('sends a Messenger reply while the 24-hour window is open', async () => {
+  vi.useRealTimers()
+  const lastInbound = new Date(Date.now() - 60_000)
+  sendMessengerToCustomer.mockResolvedValue({ success: true })
+  getMessengerConversation.mockResolvedValue({
+    success: true,
+    data: {
+      messages: [],
+      nextCursor: null,
+      customerName: 'Ada Berg',
+      customerPhone: '+4790000000',
+      messengerPsid: '4242',
+      lastInboundAt: lastInbound,
+    },
+  })
+  renderMessenger({ initialLastInboundAt: lastInbound })
+
+  const box = screen.getByPlaceholderText('Message Ada Berg...')
+  fireEvent.change(box, { target: { value: 'Ready for pickup' } })
+  await act(async () => {
+    fireEvent.click(screen.getByRole('button', { name: 'Send message' }))
+  })
+
+  await waitFor(() =>
+    expect(sendMessengerToCustomer).toHaveBeenCalledWith({
+      customerId: 'cust-1',
+      body: 'Ready for pickup',
+    })
+  )
 })
