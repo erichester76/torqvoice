@@ -22,6 +22,7 @@ export const HIDDEN_COLUMNS: readonly string[] = [
   'createdById',
   'concernId',
   'telegramChatId',
+  'messengerPsid',
   'bookingToken',
   // Bookkeeping of the vehicle's reading rule (vehicleReading.ts), not a
   // fact about the vehicle: the reading itself is `mileage`.

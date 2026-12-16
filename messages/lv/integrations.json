@@ -385,7 +385,9 @@
         "authToken": "Autentifikācijas marķieris"
       },
       "settings": {
-        "phoneNumber": "Sūtīt no šī numura"
+        "phoneNumber": "Sūtīt no šī numura",
+        "messengerPageId": "Facebook lapas ID",
+        "messengerPageIdHelp": "Twilio konsolē sadaļā Facebook Messenger. Atbildes tiek sūtītas no messenger: un šī id. Atstājiet tukšu, ja sūtāt tikai SMS."
       }
     },
     "vonage-sms": {

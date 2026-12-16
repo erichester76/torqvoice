@@ -8,6 +8,7 @@ import {
   TWILIO_MESSAGING_SERVICE_KEY,
   withPlatformSmsAllowance,
 } from './platform-sms'
+import { isMessengerAddress, messengerAddress } from './messenger-address'
 import { normalizePortalPhone } from './portal-phone'
 
 export type SmsProvider = 'twilio' | 'vonage' | 'telnyx'
@@ -106,7 +107,9 @@ async function sendViaTwilio(
   settings: SettingsMap,
   from: string,
   to: string,
-  body: string
+  body: string,
+  /** Messenger From/To must be sent as channel addresses, not via a Messaging Service that picks a phone number. */
+  channelAddress = false
 ): Promise<TwilioResult> {
   const accountSid = settings.get(ORG_SMS_KEYS.SMS_TWILIO_ACCOUNT_SID)
   const authToken = settings.get(ORG_SMS_KEYS.SMS_TWILIO_AUTH_TOKEN)
@@ -120,7 +123,9 @@ async function sendViaTwilio(
 
   // The platform account sends through a Messaging Service, which chooses the
   // sender per country; everyone else sends from their own number.
-  const messagingServiceSid = settings.get(TWILIO_MESSAGING_SERVICE_KEY)
+  const messagingServiceSid = channelAddress
+    ? undefined
+    : settings.get(TWILIO_MESSAGING_SERVICE_KEY)
   const params = new URLSearchParams(
     messagingServiceSid
       ? { MessagingServiceSid: messagingServiceSid, To: to, Body: body }
@@ -303,6 +308,25 @@ export async function sendOrgSms(
   const provider = providerOf(settings)
   if (!route || !provider) {
     throw new Error('SMS is not configured. Set up an SMS provider in Settings.')
+  }
+
+  // A Messenger reply is `messenger:<page id>` to `messenger:<user id>`.
+  // Neither side is a phone number, and Vonage and Telnyx cannot send them.
+  if (isMessengerAddress(options.to)) {
+    if (provider !== 'twilio') {
+      throw new Error(
+        'Facebook Messenger replies are sent through Twilio. Connect Twilio to answer this conversation.'
+      )
+    }
+    const from = messengerAddress(settings.get(ORG_SMS_KEYS.SMS_TWILIO_MESSENGER_PAGE_ID))
+    const to = messengerAddress(options.to)
+    if (!from || !to) {
+      throw new Error(
+        'Set the Facebook Page ID on the Twilio connection before replying on Messenger.'
+      )
+    }
+    const result = await sendViaTwilio(settings, from, to, options.body, true)
+    return { providerMsgId: result.sid, to }
   }
 
   const from = settings.get(ORG_SMS_KEYS.SMS_PHONE_NUMBER)

@@ -36,7 +36,12 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 import { toast } from 'sonner'
-import { deleteConversation, getConversation } from '@/features/sms/Actions/smsActions'
+import {
+  deleteConversation,
+  deleteMessengerConversation,
+  getConversation,
+  getMessengerConversation,
+} from '@/features/sms/Actions/smsActions'
 import {
   deleteTelegramConversation,
   getTelegramConversation,
@@ -67,6 +72,7 @@ import { PortalConversation } from './PortalConversation'
 import { UnknownSmsConversation } from './UnknownSmsConversation'
 import { deleteSmsConversationByNumber } from '@/features/sms/Actions/deleteSmsConversationByNumber'
 import { avatarTint, initials } from '../Lib/threadDisplay'
+import { messengerListName } from '@/lib/messenger-address'
 import { useDebouncedSearch } from '@/hooks/use-debounced-search'
 
 /**
@@ -318,11 +324,24 @@ export function UnifiedInbox({
 
       // The spinner stops even when the request never reaches the server;
       // the rejection still goes on to the lost-connection notice.
-      if (thread.channel === 'sms') {
+      if (thread.channel === 'sms' || thread.channel === 'messenger') {
         setLoadingConversation(true)
         try {
-          const result = await getConversation(thread.customerId)
-          if (result.success && result.data) setSmsData(result.data)
+          if (thread.channel === 'messenger') {
+            const result = await getMessengerConversation(thread.customerId)
+            if (result.success && result.data) {
+              setSmsData({
+                messages: result.data.messages,
+                nextCursor: result.data.nextCursor,
+                customerName: result.data.customerName,
+                customerPhone: null,
+                platformSmsPerDay: null,
+              })
+            }
+          } else {
+            const result = await getConversation(thread.customerId)
+            if (result.success && result.data) setSmsData(result.data)
+          }
         } finally {
           setLoadingConversation(false)
         }
@@ -394,16 +413,18 @@ export function UnifiedInbox({
               contact: thread.contact,
             })
           : !thread.customerId
-            ? thread.channel === 'sms'
+            ? thread.channel === 'sms' || thread.channel === 'messenger'
               ? await deleteSmsConversationByNumber(thread.contact)
               : await deleteWhatsappConversationByPhone(thread.contact)
             : thread.channel === 'portal'
               ? await deletePortalConversation(thread.customerId)
-              : thread.channel === 'sms'
-                ? await deleteConversation(thread.customerId)
-                : thread.channel === 'telegram'
-                  ? await deleteTelegramConversation(thread.customerId)
-                  : await deleteWhatsappConversation(thread.customerId)
+              : thread.channel === 'messenger'
+                ? await deleteMessengerConversation(thread.customerId)
+                : thread.channel === 'sms'
+                  ? await deleteConversation(thread.customerId)
+                  : thread.channel === 'telegram'
+                    ? await deleteTelegramConversation(thread.customerId)
+                    : await deleteWhatsappConversation(thread.customerId)
     } catch {
       // An action that cannot reach the server throws instead of answering, so
       // it is caught and reported the way a refusal is.
@@ -527,7 +548,9 @@ export function UnifiedInbox({
                           avatarTint(thread.customerId ?? thread.contact)
                         )}
                       >
-                        {initials(thread.name)}
+                        {initials(
+                          messengerListName(thread.name, thread.contact, t('messengerSender'))
+                        )}
                       </div>
                       <div className="min-w-0 flex-1">
                         <div className="flex items-baseline justify-between gap-2">
@@ -537,7 +560,7 @@ export function UnifiedInbox({
                               isUnread ? 'font-semibold' : 'font-medium'
                             )}
                           >
-                            {thread.name}
+                            {messengerListName(thread.name, thread.contact, t('messengerSender'))}
                           </span>
                           <ChannelBadge channel={thread.channel} />
                         </div>
@@ -629,14 +652,18 @@ export function UnifiedInbox({
                       href={`/customers/${selected.customerId}`}
                       className="truncate rounded-sm text-sm font-medium underline-offset-2 outline-none hover:underline focus-visible:ring-[3px] focus-visible:ring-ring-soft"
                     >
-                      {selected.name}
+                      {messengerListName(selected.name, selected.contact, t('messengerSender'))}
                     </Link>
                   ) : (
-                    <span className="truncate text-sm font-medium">{selected.name}</span>
+                    <span className="truncate text-sm font-medium">
+                      {messengerListName(selected.name, selected.contact, t('messengerSender'))}
+                    </span>
                   )}
                   <ChannelBadge channel={selected.channel} withIcon />
                 </div>
-                <p className="truncate text-xs text-muted-foreground">{selected.contact}</p>
+                <p className="truncate text-xs text-muted-foreground">
+                  {selected.channel === 'messenger' ? t('messengerContact') : selected.contact}
+                </p>
               </div>
               {selected.customerId ? (
                 <Link
@@ -648,6 +675,7 @@ export function UnifiedInbox({
               ) : null}
               {(selected.customerId ||
                 selected.channel === 'sms' ||
+                selected.channel === 'messenger' ||
                 selected.channel === 'whatsapp' ||
                 selected.channel === 'email') && (
                 <DropdownMenu>
@@ -715,7 +743,9 @@ export function UnifiedInbox({
                 refreshKey={current?.lastAt ?? selected.lastAt}
                 className="h-auto min-h-0 flex-1"
               />
-            ) : selected.channel === 'sms' && smsData && selected.customerId ? (
+            ) : (selected.channel === 'sms' || selected.channel === 'messenger') &&
+              smsData &&
+              selected.customerId ? (
               <SmsConversation
                 key={selected.key}
                 customerId={selected.customerId}
@@ -724,9 +754,11 @@ export function UnifiedInbox({
                 initialMessages={smsData.messages}
                 initialNextCursor={smsData.nextCursor}
                 platformSmsPerDay={smsData.platformSmsPerDay}
+                transport={selected.channel === 'messenger' ? 'messenger' : 'sms'}
                 className="h-auto min-h-0 flex-1"
               />
-            ) : selected.channel === 'sms' && !selected.customerId ? (
+            ) : (selected.channel === 'sms' || selected.channel === 'messenger') &&
+              !selected.customerId ? (
               <UnknownSmsConversation
                 key={selected.key}
                 phone={selected.contact}
@@ -736,7 +768,7 @@ export function UnifiedInbox({
                   // the one to show now.
                   void select({
                     ...selected,
-                    key: `sms:${customer.id}`,
+                    key: `${selected.channel}:${customer.id}`,
                     customerId: customer.id,
                     name: customer.name,
                     unread: 0,

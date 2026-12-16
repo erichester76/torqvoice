@@ -1,5 +1,6 @@
 'use server'
 
+import { messengerMessageFilter } from '@/lib/messenger-address'
 import { db } from '@/lib/db'
 import { withAuth } from '@/lib/with-auth'
 import { getFeatures } from '@/lib/features'
@@ -29,7 +30,7 @@ import { mergeChannelPages } from '../Lib/mergeChannelPages'
  * has not turned its messages off; what was written stays listed after that.
  */
 
-export type MessagingChannel = 'sms' | 'whatsapp' | 'telegram' | 'email' | 'portal'
+export type MessagingChannel = 'sms' | 'whatsapp' | 'telegram' | 'email' | 'portal' | 'messenger'
 export type { EmailChannelState }
 
 export interface InboxThread {
@@ -168,6 +169,8 @@ export async function getInboxThreads(query: InboxQuery = {}) {
         emailRows,
         portalRows,
         smsUnread,
+        messengerRows,
+        messengerUnread,
         telegramUnread,
         whatsappUnread,
         emailUnread,
@@ -190,6 +193,8 @@ export async function getInboxThreads(query: InboxQuery = {}) {
             FROM "public"."sms_messages" m
             LEFT JOIN "public"."customers" c ON c."id" = m."customerId"
             WHERE m."organizationId" = ${organizationId}
+              AND m."fromNumber" NOT LIKE 'messenger:%'
+              AND COALESCE(m."toNumber", '') NOT LIKE 'messenger:%'
             ORDER BY COALESCE(m."customerId", CASE WHEN m."direction" = 'inbound' THEN m."fromNumber" ELSE m."toNumber" END), m."createdAt" DESC
           ) t
           WHERE (${cursor}::timestamptz IS NULL OR t."createdAt" < ${cursor}::timestamptz)
@@ -315,6 +320,42 @@ export async function getInboxThreads(query: InboxQuery = {}) {
           FROM "public"."sms_messages"
           WHERE "organizationId" = ${organizationId}
             AND "direction" = 'inbound' AND "readAt" IS NULL
+            AND "fromNumber" NOT LIKE 'messenger:%'
+            AND COALESCE("toNumber", '') NOT LIKE 'messenger:%'
+          GROUP BY COALESCE("customerId", "fromNumber")
+        `,
+        // Messenger shares the SMS table. The address is `messenger:<id>`,
+        // never a phone, so the thread is its own channel.
+        db.$queryRaw<ThreadRow[]>`
+          SELECT * FROM (
+            SELECT DISTINCT ON (COALESCE(m."customerId", CASE WHEN m."direction" = 'inbound' THEN m."fromNumber" ELSE m."toNumber" END))
+              COALESCE(m."customerId", CASE WHEN m."direction" = 'inbound' THEN m."fromNumber" ELSE m."toNumber" END) AS identity,
+              m."customerId" AS "customerId",
+              c."name" AS name,
+              CASE WHEN m."direction" = 'inbound' THEN m."fromNumber" ELSE m."toNumber" END AS contact,
+              m."body" AS body,
+              m."direction" AS direction,
+              m."createdAt" AS "createdAt"
+            FROM "public"."sms_messages" m
+            LEFT JOIN "public"."customers" c ON c."id" = m."customerId"
+            WHERE m."organizationId" = ${organizationId}
+              AND (m."fromNumber" LIKE 'messenger:%' OR m."toNumber" LIKE 'messenger:%')
+            ORDER BY COALESCE(m."customerId", CASE WHEN m."direction" = 'inbound' THEN m."fromNumber" ELSE m."toNumber" END), m."createdAt" DESC
+          ) t
+          WHERE (${cursor}::timestamptz IS NULL OR t."createdAt" < ${cursor}::timestamptz)
+            AND (
+              ${pattern}::text IS NULL
+              OR t.name ILIKE ${pattern} OR t.contact ILIKE ${pattern} OR t.body ILIKE ${pattern}
+            )
+          ORDER BY t."createdAt" DESC
+          LIMIT ${limit}
+        `,
+        db.$queryRaw<UnreadRow[]>`
+          SELECT COALESCE("customerId", "fromNumber") AS identity, COUNT(*)::int AS unread
+          FROM "public"."sms_messages"
+          WHERE "organizationId" = ${organizationId}
+            AND "direction" = 'inbound' AND "readAt" IS NULL
+            AND ("fromNumber" LIKE 'messenger:%' OR "toNumber" LIKE 'messenger:%')
           GROUP BY COALESCE("customerId", "fromNumber")
         `,
         db.$queryRaw<UnreadRow[]>`
@@ -350,6 +391,7 @@ export async function getInboxThreads(query: InboxQuery = {}) {
       const { threads, nextCursor } = mergeChannelPages(
         [
           smsRows.map((row) => toThread('sms', row, byIdentity(smsUnread))),
+          messengerRows.map((row) => toThread('messenger', row, byIdentity(messengerUnread))),
           telegramRows.map((row) => toThread('telegram', row, byIdentity(telegramUnread))),
           whatsappRows.map((row) => toThread('whatsapp', row, byIdentity(whatsappUnread))),
           emailRows.map((row) => toThread('email', row, byIdentity(emailUnread))),
@@ -388,7 +430,7 @@ export async function markThreadRead(thread: {
       const now = new Date()
       const unread = { organizationId, direction: 'inbound', readAt: null }
 
-      if (thread.channel === 'sms' && !thread.customerId) {
+      if ((thread.channel === 'sms' || thread.channel === 'messenger') && !thread.customerId) {
         const result = await db.smsMessage.updateMany({
           where: { ...unread, customerId: null, fromNumber: thread.contact },
           data: { readAt: now },
@@ -425,10 +467,18 @@ export async function markThreadRead(thread: {
       // thread was listed must not be stamped before anyone saw it.
       if (thread.channel === 'portal') return { marked: 0 }
 
+      if (thread.channel === 'messenger') {
+        const result = await db.smsMessage.updateMany({
+          where: { ...unread, customerId: thread.customerId, ...messengerMessageFilter(true) },
+          data: { readAt: now },
+        })
+        return { marked: result.count }
+      }
+
       const result =
         thread.channel === 'sms'
           ? await db.smsMessage.updateMany({
-              where: { ...unread, customerId: thread.customerId },
+              where: { ...unread, customerId: thread.customerId, ...messengerMessageFilter(false) },
               data: { readAt: now },
             })
           : await db.telegramMessage.updateMany({
@@ -463,7 +513,7 @@ export async function markThreadUnread(thread: {
       const inbound = { organizationId, direction: 'inbound' }
       const newest = { orderBy: { createdAt: 'desc' as const }, select: { id: true } }
 
-      if (thread.channel === 'sms' && !thread.customerId) {
+      if ((thread.channel === 'sms' || thread.channel === 'messenger') && !thread.customerId) {
         const latest = await db.smsMessage.findFirst({
           where: { ...inbound, customerId: null, fromNumber: thread.contact },
           ...newest,
@@ -509,9 +559,19 @@ export async function markThreadUnread(thread: {
         return { marked: 1 }
       }
 
+      if (thread.channel === 'messenger') {
+        const latest = await db.smsMessage.findFirst({
+          where: { ...inbound, customerId: thread.customerId, ...messengerMessageFilter(true) },
+          ...newest,
+        })
+        if (!latest) return { marked: 0 }
+        await db.smsMessage.update({ where: { id: latest.id }, data: { readAt: null } })
+        return { marked: 1 }
+      }
+
       if (thread.channel === 'sms') {
         const latest = await db.smsMessage.findFirst({
-          where: { ...inbound, customerId: thread.customerId },
+          where: { ...inbound, customerId: thread.customerId, ...messengerMessageFilter(false) },
           ...newest,
         })
         if (!latest) return { marked: 0 }

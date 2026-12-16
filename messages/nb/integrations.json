@@ -385,7 +385,9 @@
         "authToken": "Auth token"
       },
       "settings": {
-        "phoneNumber": "Send fra dette nummeret"
+        "phoneNumber": "Send fra dette nummeret",
+        "messengerPageId": "Facebook-side-ID",
+        "messengerPageIdHelp": "I Twilio-konsollen, under Facebook Messenger. Svar sendes fra messenger: og denne id-en. La feltet stå tomt hvis du bare sender SMS."
       }
     },
     "vonage-sms": {

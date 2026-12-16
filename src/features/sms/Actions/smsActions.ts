@@ -4,6 +4,7 @@ import { assertInvoiceHasRequiredReference } from '@/features/customer-reference
 import { assertRequiredMetersRead } from '@/features/meters/Lib/requiredMeters.server'
 import { db } from '@/lib/db'
 import { withAuth } from '@/lib/with-auth'
+import { messengerAddress, messengerMessageFilter } from '@/lib/messenger-address'
 import { getPlatformSmsAllowance, normalizeOrgPhone } from '@/lib/sms'
 import { requireFeature } from '@/lib/features'
 import { PermissionAction, PermissionSubject } from '@/lib/permissions'
@@ -84,6 +85,53 @@ export async function sendSmsToCustomer(input: {
 }
 
 /**
+ * Replies on a Messenger thread. The destination is `messenger:<id>`, sent
+ * through Twilio from the workshop's Facebook Page, not as an SMS.
+ */
+export async function sendMessengerToCustomer(input: { customerId: string; body: string }) {
+  return withAuth(
+    async ({ organizationId }) => {
+      demoGuard()
+      await requireFeature(organizationId, 'sms')
+
+      const customer = await db.customer.findFirst({
+        where: { id: input.customerId, organizationId },
+        select: { id: true, messengerPsid: true, name: true },
+      })
+
+      if (!customer) throw new Error('Customer not found')
+      const to = messengerAddress(customer.messengerPsid)
+      if (!to) throw new Error('Customer has no Messenger id')
+
+      const sent = await deliverSms(organizationId, {
+        to,
+        body: input.body,
+        customerId: customer.id,
+      })
+
+      return {
+        id: sent.id,
+        status: 'sent' as const,
+        address: sent.to,
+        customerName: customer.name,
+      }
+    },
+    {
+      requiredPermissions: [
+        { action: PermissionAction.UPDATE, subject: PermissionSubject.CUSTOMERS },
+      ],
+      audit: ({ result }) => ({
+        action: 'messenger.send',
+        entity: 'SmsMessage',
+        entityId: result.id,
+        details: { key: 'messenger_send', params: { name: result.customerName } },
+        metadata: { messageId: result.id },
+      }),
+    }
+  )
+}
+
+/**
  * Customers who can actually receive a text, for the compose picker.
  * A customer with no phone on file is left out rather than offered and
  * rejected at send time.
@@ -137,6 +185,8 @@ export async function getConversation(customerId: string, cursor?: string, limit
         where: {
           organizationId,
           customerId,
+          // Messenger lives in the same table and has its own thread.
+          ...messengerMessageFilter(false),
         },
         orderBy: { createdAt: 'desc' },
         take: limit + 1,
@@ -163,6 +213,57 @@ export async function getConversation(customerId: string, cursor?: string, limit
         // Set when the workshop texts from the platform's shared number: the
         // composer says replies will not arrive and how many a day go out.
         platformSmsPerDay: platformAllowance,
+      }
+    },
+    {
+      requiredPermissions: [
+        { action: PermissionAction.READ, subject: PermissionSubject.CUSTOMERS },
+      ],
+    }
+  )
+}
+
+/** The Messenger half of a customer's texts: same rows, the `messenger:` addresses only. */
+export async function getMessengerConversation(
+  customerId: string,
+  cursor?: string,
+  limit: number = 50
+) {
+  return withAuth(
+    async ({ organizationId }) => {
+      const customer = await db.customer.findFirst({
+        where: { id: customerId, organizationId },
+        select: { name: true, messengerPsid: true },
+      })
+
+      const messages = await db.smsMessage.findMany({
+        where: {
+          organizationId,
+          customerId,
+          ...messengerMessageFilter(true),
+        },
+        orderBy: { createdAt: 'desc' },
+        take: limit + 1,
+        ...(cursor ? { cursor: { id: cursor }, skip: 1 } : {}),
+        select: {
+          id: true,
+          direction: true,
+          body: true,
+          status: true,
+          createdAt: true,
+          fromNumber: true,
+          toNumber: true,
+        },
+      })
+
+      const hasMore = messages.length > limit
+      const items = hasMore ? messages.slice(0, limit) : messages
+
+      return {
+        messages: items.reverse(),
+        nextCursor: hasMore ? items[items.length - 1]?.id : null,
+        customerName: customer?.name ?? '',
+        messengerPsid: customer?.messengerPsid ?? null,
       }
     },
     {
@@ -202,7 +303,31 @@ export async function deleteConversation(customerId: string) {
       if (!customer) throw new Error('Customer not found')
 
       const { count } = await db.smsMessage.deleteMany({
-        where: { organizationId, customerId },
+        where: { organizationId, customerId, ...messengerMessageFilter(false) },
+      })
+
+      return { deleted: count }
+    },
+    {
+      requiredPermissions: [
+        { action: PermissionAction.DELETE, subject: PermissionSubject.CUSTOMERS },
+      ],
+    }
+  )
+}
+
+/** Removes the Messenger thread only. Texts to the customer's phone stay. */
+export async function deleteMessengerConversation(customerId: string) {
+  return withAuth(
+    async ({ organizationId }) => {
+      const customer = await db.customer.findFirst({
+        where: { id: customerId, organizationId },
+        select: { id: true },
+      })
+      if (!customer) throw new Error('Customer not found')
+
+      const { count } = await db.smsMessage.deleteMany({
+        where: { organizationId, customerId, ...messengerMessageFilter(true) },
       })
 
       return { deleted: count }

@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 import { useFormatDate } from '@/lib/use-format-date'
 import { CustomerForm } from '@/features/customers/Components/CustomerForm'
+import { isMessengerAddress, unknownSenderDefaults } from '@/lib/messenger-address'
 import { getSmsConversationByNumber } from '@/features/sms/Actions/getSmsConversationByNumber'
 import { MessageText } from './MessageText'
 
@@ -34,6 +35,7 @@ export function UnknownSmsConversation({
   className?: string
 }) {
   const t = useTranslations('messaging.inbox')
+  const messenger = isMessengerAddress(phone)
   const tc = useTranslations('messages.conversation')
   const { formatDateTime } = useFormatDate()
   const [messages, setMessages] = useState<Message[] | null>(null)
@@ -147,7 +149,9 @@ export function UnknownSmsConversation({
       </div>
 
       <div className="flex shrink-0 flex-col gap-2 border-t bg-background p-4 sm:flex-row sm:items-center sm:justify-between">
-        <p className="text-sm text-muted-foreground">{t('unknownContact')}</p>
+        <p className="text-sm text-muted-foreground">
+          {messenger ? t('unknownMessenger') : t('unknownContact')}
+        </p>
         <Button size="sm" className="shrink-0" onClick={() => setAdding(true)}>
           <UserPlus className="mr-1.5 h-4 w-4" />
           {t('addAsCustomer')}
@@ -157,7 +161,7 @@ export function UnknownSmsConversation({
       <CustomerForm
         open={adding}
         onOpenChange={setAdding}
-        defaults={{ phone }}
+        defaults={unknownSenderDefaults(phone)}
         onCreated={(customer) => onCustomerAdded({ id: customer.id, name: customer.name })}
       />
     </div>

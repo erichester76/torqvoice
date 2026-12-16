@@ -144,6 +144,7 @@ interface CustomerDetail {
   name: string
   email: string | null
   phone: string | null
+  messengerPsid?: string | null
   address: string | null
   company: string | null
   taxId: string | null
@@ -406,6 +407,21 @@ export function CustomerDetailClient({
                   >
                     <Phone className="h-3.5 w-3.5" />
                     <span>{customer.phone}</span>
+                  </button>
+                )}
+                {customer.messengerPsid && (
+                  <button
+                    type="button"
+                    className="flex items-center gap-1.5 text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
+                    onClick={() => {
+                      navigator.clipboard.writeText(customer.messengerPsid!)
+                      toast.success(t('messengerCopied'))
+                    }}
+                  >
+                    <MessageCircle className="h-3.5 w-3.5" />
+                    <span>
+                      {t('messengerLabel')}: {customer.messengerPsid}
+                    </span>
                   </button>
                 )}
                 {customer.address && (

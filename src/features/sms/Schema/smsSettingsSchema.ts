@@ -6,6 +6,8 @@ export const ORG_SMS_KEYS = {
   // Twilio
   SMS_TWILIO_ACCOUNT_SID: 'sms.twilio.accountSid',
   SMS_TWILIO_AUTH_TOKEN: 'sms.twilio.authToken',
+  /// Facebook Page id. Replies use `messenger:<id>` as Twilio's From.
+  SMS_TWILIO_MESSENGER_PAGE_ID: 'sms.twilio.messengerPageId',
 
   // Vonage
   SMS_VONAGE_API_KEY: 'sms.vonage.apiKey',

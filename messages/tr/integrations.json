@@ -385,7 +385,9 @@
         "authToken": "Kimlik doğrulama tokeni"
       },
       "settings": {
-        "phoneNumber": "Bu numaradan gönder"
+        "phoneNumber": "Bu numaradan gönder",
+        "messengerPageId": "Facebook sayfa kimliği",
+        "messengerPageIdHelp": "Twilio konsolunda Facebook Messenger altında. Yanıtlar messenger: ve bu kimlikten gider. Yalnızca SMS gönderiyorsanız boş bırakın."
       }
     },
     "vonage-sms": {

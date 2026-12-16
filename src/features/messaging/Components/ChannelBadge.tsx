@@ -1,7 +1,14 @@
 'use client'
 
 import { cn } from '@/lib/utils'
-import { Mail, MessageCircle, MessageSquare, MessagesSquare, Send } from 'lucide-react'
+import {
+  Mail,
+  MessageCircle,
+  MessageCircleMore,
+  MessageSquare,
+  MessagesSquare,
+  Send,
+} from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import type { MessagingChannel } from '../Actions/inboxActions'
 
@@ -39,6 +46,11 @@ const STYLES: Record<MessagingChannel, { label: string; className: string; Icon:
     label: 'Portal',
     className: 'bg-violet-500/15 text-violet-700 dark:text-violet-300',
     Icon: MessagesSquare,
+  },
+  messenger: {
+    label: 'Messenger',
+    className: 'bg-indigo-500/15 text-indigo-700 dark:text-indigo-300',
+    Icon: MessageCircleMore,
   },
 }
 

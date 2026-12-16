@@ -83,13 +83,15 @@ interface CustomerFormProps {
     poRequired?: boolean
     notes?: string | null
     invoiceDesignId?: string | null
+    messengerPsid?: string | null
   }
   /**
    * Prefills a new customer, e.g. with the keeper read off a scanned
    * registration document, or with the number an unknown text came from.
+   * A Messenger thread prefills `messengerPsid` instead of the phone.
    * Ignored when editing an existing customer.
    */
-  defaults?: { name?: string; address?: string; phone?: string }
+  defaults?: { name?: string; address?: string; phone?: string; messengerPsid?: string }
   onCreated?: (customer: { id: string; name: string; company: string | null }) => void
 }
 
@@ -332,6 +334,7 @@ export function CustomerForm({
       customerNumber: optional('customerNumber'),
       email: optional('email'),
       phone: optional('phone'),
+      messengerPsid: optional('messengerPsid'),
       address: optional('address'),
       company: optional('company'),
       taxId: optional('taxId'),
@@ -451,7 +454,7 @@ export function CustomerForm({
         <form
           key={
             customer?.id ??
-            `${defaults?.name ?? ''}|${defaults?.address ?? ''}|${defaults?.phone ?? ''}`
+            `${defaults?.name ?? ''}|${defaults?.address ?? ''}|${defaults?.phone ?? ''}|${defaults?.messengerPsid ?? ''}`
           }
           ref={formRef}
           onSubmit={handleSubmit}
@@ -558,6 +561,22 @@ export function CustomerForm({
                   {fieldErrors.message('phone')}
                   {duplicateWarning('phone', t('duplicatePhone'))}
                 </div>
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="messengerPsid">{t('messenger')}</Label>
+                <Input
+                  id="messengerPsid"
+                  name="messengerPsid"
+                  maxLength={SHORT_TEXT_MAX_LENGTH}
+                  {...fieldErrors.invalidProps('messengerPsid')}
+                  placeholder={t('messengerPlaceholder')}
+                  defaultValue={customer?.messengerPsid ?? defaults?.messengerPsid ?? ''}
+                  autoComplete="off"
+                  spellCheck={false}
+                />
+                {fieldErrors.message('messengerPsid')}
+                <p className="text-xs text-muted-foreground">{t('messengerHint')}</p>
               </div>
 
               <div className="space-y-2">

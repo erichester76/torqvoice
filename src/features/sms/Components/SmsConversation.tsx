@@ -9,7 +9,13 @@ import { handleGated } from '@/components/upgrade-gate'
 import { SmsTemplateMenu } from './SmsTemplateMenu'
 import { Loader2, Send, MessageSquare, ChevronUp, Trash2 } from 'lucide-react'
 import { cn } from '@/lib/utils'
-import { sendSmsToCustomer, getConversation, deleteSmsMessage } from '../Actions/smsActions'
+import {
+  sendSmsToCustomer,
+  sendMessengerToCustomer,
+  getConversation,
+  getMessengerConversation,
+  deleteSmsMessage,
+} from '../Actions/smsActions'
 import { useNotificationStore } from '@/features/notifications/store/notificationStore'
 import { setActiveConversation } from '@/features/messaging/activeConversation'
 import { toast } from 'sonner'
@@ -36,6 +42,8 @@ interface SmsConversationProps {
    * provider of its own. Replies to that number do not arrive.
    */
   platformSmsPerDay?: number | null
+  /** Messenger replies go to the page-scoped id, not the phone number. */
+  transport?: 'sms' | 'messenger'
   className?: string
 }
 
@@ -46,8 +54,10 @@ export function SmsConversation({
   initialMessages,
   initialNextCursor,
   platformSmsPerDay = null,
+  transport = 'sms',
   className,
 }: SmsConversationProps) {
+  const messenger = transport === 'messenger'
   const t = useTranslations('messages.conversation')
   const tc = useTranslations('common.buttons')
   const [messages, setMessages] = useState<Message[]>(initialMessages)
@@ -65,9 +75,13 @@ export function SmsConversation({
   const bottomRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
-    setActiveConversation([`/messages?customerId=${customerId}`])
+    setActiveConversation([
+      messenger
+        ? `/messages?channel=messenger&customerId=${customerId}`
+        : `/messages?customerId=${customerId}`,
+    ])
     return () => setActiveConversation(null)
-  }, [customerId])
+  }, [customerId, messenger])
 
   const initialScrollDone = useRef(false)
   useEffect(() => {
@@ -88,8 +102,16 @@ export function SmsConversation({
   }, [messages.length])
 
   // Refetch conversation when a matching inbound SMS notification arrives via WS
+  const loadConversation = useCallback(
+    (cursor?: string) =>
+      messenger
+        ? getMessengerConversation(customerId, cursor)
+        : getConversation(customerId, cursor),
+    [customerId, messenger]
+  )
+
   const refreshConversation = useCallback(async () => {
-    const conv = await getConversation(customerId)
+    const conv = await loadConversation()
     if (conv.success && conv.data) {
       setMessages(
         conv.data.messages.map((m) => ({
@@ -99,7 +121,7 @@ export function SmsConversation({
       )
       setNextCursor(conv.data.nextCursor)
     }
-  }, [customerId])
+  }, [loadConversation])
 
   useEffect(() => {
     // Track the last notification count so we only react to new ones
@@ -117,17 +139,20 @@ export function SmsConversation({
       const latest = notifications[0]
       if (
         latest?.type === 'sms_inbound' &&
-        latest.entityUrl === `/messages?customerId=${customerId}`
+        latest.entityUrl ===
+          (messenger
+            ? `/messages?channel=messenger&customerId=${customerId}`
+            : `/messages?customerId=${customerId}`)
       ) {
         refreshConversation()
       }
     })
 
     return unsub
-  }, [customerId, refreshConversation])
+  }, [customerId, messenger, refreshConversation])
 
   const handleSend = () => {
-    if (!newMessage.trim() || !customerPhone) return
+    if (!newMessage.trim() || (!messenger && !customerPhone)) return
     const body = newMessage.trim()
     setNewMessage('')
 
@@ -136,11 +161,14 @@ export function SmsConversation({
       // Thrown inside a transition it would take the page down, so it is
       // caught and treated as a send that failed: the text goes back in the
       // box to send again.
-      const result = await sendSmsToCustomer({ customerId, body }).catch(() => null)
+      const result = await (messenger
+        ? sendMessengerToCustomer({ customerId, body })
+        : sendSmsToCustomer({ customerId, body })
+      ).catch(() => null)
       if (result?.success) {
         // Refresh conversation. The message went; a list that cannot be read
         // back now catches up on the next refresh.
-        const conv = await getConversation(customerId).catch(() => null)
+        const conv = await loadConversation().catch(() => null)
         if (conv?.success && conv.data) {
           setMessages(
             conv.data.messages.map((m) => ({
@@ -162,7 +190,7 @@ export function SmsConversation({
     startLoadMore(async () => {
       // Caught: thrown inside a transition it would take the page down. The
       // button is ready to try again.
-      const result = await getConversation(customerId, nextCursor).catch(() => null)
+      const result = await loadConversation(nextCursor).catch(() => null)
       if (result?.success && result.data) {
         const older = result.data.messages.map((m) => ({
           ...m,
@@ -202,7 +230,7 @@ export function SmsConversation({
     }
   }
 
-  if (!customerPhone) {
+  if (!messenger && !customerPhone) {
     return (
       <div className="flex flex-col items-center justify-center py-12">
         <MessageSquare className="mb-3 h-10 w-10 text-muted-foreground/40" />

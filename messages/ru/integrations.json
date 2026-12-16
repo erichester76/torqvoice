@@ -385,7 +385,9 @@
         "authToken": "Токен авторизации"
       },
       "settings": {
-        "phoneNumber": "Отправлять с этого номера"
+        "phoneNumber": "Отправлять с этого номера",
+        "messengerPageId": "ID страницы Facebook",
+        "messengerPageIdHelp": "В консоли Twilio, в разделе Facebook Messenger. Ответы отправляются с messenger: и этого id. Оставьте пустым, если отправляете только SMS."
       }
     },
     "vonage-sms": {

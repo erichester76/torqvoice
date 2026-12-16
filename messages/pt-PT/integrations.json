@@ -385,7 +385,9 @@
         "authToken": "Token de autenticação"
       },
       "settings": {
-        "phoneNumber": "Enviar a partir deste número"
+        "phoneNumber": "Enviar a partir deste número",
+        "messengerPageId": "ID da página do Facebook",
+        "messengerPageIdHelp": "Na consola Twilio, em Facebook Messenger. As respostas saem de messenger: e deste id. Deixe vazio para enviar apenas SMS."
       }
     },
     "vonage-sms": {
