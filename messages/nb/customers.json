@@ -36,6 +36,8 @@
     "notFound": "Kunden ble ikke funnet",
     "emailCopied": "E-post kopiert til utklippstavlen",
     "phoneCopied": "Telefonnummer kopiert til utklippstavlen",
+    "messengerCopied": "Messenger-id kopiert",
+    "messengerLabel": "Messenger",
     "taxIdLabel": "Org.nr",
     "taxExemptBadge": "Avgiftsfritatt",
     "invoiceDesignBadge": "Fakturadesign: {name}",
@@ -48,7 +50,8 @@
       "requests": "Forespørsler ({count})",
       "sms": "SMS",
       "telegram": "Telegram",
-      "whatsapp": "WhatsApp"
+      "whatsapp": "WhatsApp",
+      "messenger": "Messenger"
     },
     "vehicleTable": {
       "plate": "Registreringsnummer",
@@ -84,6 +87,9 @@
     "namePlaceholder": "Ola Nordmann",
     "emailPlaceholder": "ola@eksempel.no",
     "phonePlaceholder": "Telefonnummer",
+    "messenger": "Messenger",
+    "messengerPlaceholder": "Sideavgrenset id",
+    "messengerHint": "Facebooks sideavgrensede id fra en Messenger-samtale. Ikke et telefonnummer.",
     "companyPlaceholder": "Bedriftsnavn",
     "addressPlaceholder": "Gate, postnummer, sted",
     "taxId": "Org.nr / MVA-nr",

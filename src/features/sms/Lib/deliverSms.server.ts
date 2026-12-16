@@ -1,11 +1,14 @@
 import 'server-only'
 import { db } from '@/lib/db'
 import { markInvoiceSent, markQuoteSent } from '@/lib/document-lock.server'
+import { isMessengerAddress, messengerAddress } from '@/lib/messenger-address'
 import { getOrgSmsPhoneNumber, SmsCountryRefusedError, sendOrgSms } from '@/lib/sms'
+import { channelSettings } from '@/features/integrations/Lib/messaging'
+import { ORG_SMS_KEYS } from '@/features/sms/Schema/smsSettingsSchema'
 import { smsRefusalForPerson } from './smsRefusalText.server'
 
 export interface DeliverSmsInput {
-  /** Already normalised to the E.164 number the provider will receive. */
+  /** E.164 number, or a Twilio Messenger address `messenger:<id>`. */
   to: string
   body: string
   /** Whose conversation the text belongs in, when it belongs in one. */
@@ -20,16 +23,31 @@ export interface DeliverSmsInput {
  * Shared by the two ways a text leaves a workshop: to a customer on file, and
  * to a number typed into a send dialog for a job that has no customer yet.
  */
+async function messengerSender(organizationId: string): Promise<string | null> {
+  const settings = await channelSettings(organizationId, 'sms')
+  return messengerAddress(settings.get(ORG_SMS_KEYS.SMS_TWILIO_MESSENGER_PAGE_ID))
+}
+
 export async function deliverSms(organizationId: string, input: DeliverSmsInput) {
-  const fromNumber = await getOrgSmsPhoneNumber(organizationId)
-  if (!fromNumber) throw new Error('SMS phone number is not configured')
+  const messenger = isMessengerAddress(input.to)
+  const fromNumber = messenger
+    ? await messengerSender(organizationId)
+    : await getOrgSmsPhoneNumber(organizationId)
+  if (!fromNumber) {
+    throw new Error(
+      messenger
+        ? 'Set the Facebook Page ID on the Twilio connection before replying on Messenger.'
+        : 'SMS phone number is not configured'
+    )
+  }
+  const to = messenger ? (messengerAddress(input.to) ?? input.to) : input.to
 
   // Create the message record first
   const message = await db.smsMessage.create({
     data: {
       direction: 'outbound',
       fromNumber,
-      toNumber: input.to,
+      toNumber: to,
       body: input.body,
       status: 'queued',
       organizationId,
@@ -40,7 +58,7 @@ export async function deliverSms(organizationId: string, input: DeliverSmsInput)
   })
 
   try {
-    const result = await sendOrgSms(organizationId, { to: input.to, body: input.body })
+    const result = await sendOrgSms(organizationId, { to, body: input.body })
 
     await db.smsMessage.update({
       where: { id: message.id },

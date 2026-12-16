@@ -1006,6 +1006,8 @@ export async function restoreBackup(
                 // The Telegram chat the customer linked; without it their
                 // messages arrive from nobody.
                 telegramChatId: (c.telegramChatId as string) || null,
+                // The Messenger page-scoped id. Without it the thread comes back unmatched.
+                messengerPsid: (c.messengerPsid as string) || null,
                 invoiceDesignId: keptReference(c.invoiceDesignId, designIds),
                 createdAt: toSafeDate(c.createdAt as string),
                 updatedAt: toSafeDate(c.updatedAt as string),

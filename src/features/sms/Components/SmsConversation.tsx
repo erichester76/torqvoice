@@ -7,10 +7,17 @@ import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
 import { handleGated } from '@/components/upgrade-gate'
 import { SmsTemplateMenu } from './SmsTemplateMenu'
+import { Clock, Loader2, Send, MessageSquare, ChevronUp, Trash2 } from 'lucide-react'
 import { useSmsTemplateInsert } from './useSmsTemplateInsert'
-import { Loader2, Send, MessageSquare, ChevronUp, Trash2 } from 'lucide-react'
 import { cn } from '@/lib/utils'
-import { sendSmsToCustomer, getConversation, deleteSmsMessage } from '../Actions/smsActions'
+import { messengerRemainingParts, messengerReplyWindow } from '@/lib/messenger-window'
+import {
+  sendSmsToCustomer,
+  sendMessengerToCustomer,
+  getConversation,
+  getMessengerConversation,
+  deleteSmsMessage,
+} from '../Actions/smsActions'
 import { useNotificationStore } from '@/features/notifications/store/notificationStore'
 import { setActiveConversation } from '@/features/messaging/activeConversation'
 import { toast } from 'sonner'
@@ -37,6 +44,10 @@ interface SmsConversationProps {
    * provider of its own. Replies to that number do not arrive.
    */
   platformSmsPerDay?: number | null
+  /** Messenger replies go to the page-scoped id, not the phone number. */
+  transport?: 'sms' | 'messenger'
+  /** When the customer last wrote on Messenger; starts Meta's 24-hour reply window. */
+  initialLastInboundAt?: string | Date | null
   className?: string
 }
 
@@ -47,8 +58,11 @@ export function SmsConversation({
   initialMessages,
   initialNextCursor,
   platformSmsPerDay = null,
+  transport = 'sms',
+  initialLastInboundAt = null,
   className,
 }: SmsConversationProps) {
+  const messenger = transport === 'messenger'
   const t = useTranslations('messages.conversation')
   const tc = useTranslations('common.buttons')
   const [messages, setMessages] = useState<Message[]>(initialMessages)
@@ -56,20 +70,44 @@ export function SmsConversation({
   const [newMessage, setNewMessage] = useState('')
   const insert = useSmsTemplateInsert(newMessage, setNewMessage)
   const [mounted, setMounted] = useState(false)
+  const [lastInboundAt, setLastInboundAt] = useState<string | Date | null>(initialLastInboundAt)
+  const [now, setNow] = useState<Date>(() => new Date())
   const confirm = useConfirm()
 
   useEffect(() => {
     setMounted(true)
   }, [])
+
+  // Keep the countdown moving while the thread is open, so the composer
+  // locks the moment the customer's 24 hours run out.
+  useEffect(() => {
+    if (!messenger) return
+    const timer = setInterval(() => setNow(new Date()), 1000)
+    return () => clearInterval(timer)
+  }, [messenger])
+
+  const replyWindow = messenger ? messengerReplyWindow(lastInboundAt, now) : null
+  const blocked = messenger && replyWindow?.open !== true
+  const remainingParts =
+    replyWindow?.open === true ? messengerRemainingParts(replyWindow.remainingMs) : null
+  const remainingLabel = remainingParts
+    ? remainingParts.hours > 0
+      ? `${remainingParts.hours}h ${remainingParts.minutes}m`
+      : `${remainingParts.minutes}m`
+    : ''
   const [isSending, startSend] = useTransition()
   const [isLoadingMore, startLoadMore] = useTransition()
   const scrollAreaRef = useRef<HTMLDivElement>(null)
   const bottomRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
-    setActiveConversation([`/messages?customerId=${customerId}`])
+    setActiveConversation([
+      messenger
+        ? `/messages?channel=messenger&customerId=${customerId}`
+        : `/messages?customerId=${customerId}`,
+    ])
     return () => setActiveConversation(null)
-  }, [customerId])
+  }, [customerId, messenger])
 
   const initialScrollDone = useRef(false)
   useEffect(() => {
@@ -90,8 +128,16 @@ export function SmsConversation({
   }, [messages.length])
 
   // Refetch conversation when a matching inbound SMS notification arrives via WS
+  const loadConversation = useCallback(
+    (cursor?: string) =>
+      messenger
+        ? getMessengerConversation(customerId, cursor)
+        : getConversation(customerId, cursor),
+    [customerId, messenger]
+  )
+
   const refreshConversation = useCallback(async () => {
-    const conv = await getConversation(customerId)
+    const conv = await loadConversation()
     if (conv.success && conv.data) {
       setMessages(
         conv.data.messages.map((m) => ({
@@ -100,8 +146,11 @@ export function SmsConversation({
         }))
       )
       setNextCursor(conv.data.nextCursor)
+      if (messenger && 'lastInboundAt' in conv.data) {
+        setLastInboundAt(conv.data.lastInboundAt)
+      }
     }
-  }, [customerId])
+  }, [loadConversation, messenger])
 
   useEffect(() => {
     // Track the last notification count so we only react to new ones
@@ -119,17 +168,20 @@ export function SmsConversation({
       const latest = notifications[0]
       if (
         latest?.type === 'sms_inbound' &&
-        latest.entityUrl === `/messages?customerId=${customerId}`
+        latest.entityUrl ===
+          (messenger
+            ? `/messages?channel=messenger&customerId=${customerId}`
+            : `/messages?customerId=${customerId}`)
       ) {
         refreshConversation()
       }
     })
 
     return unsub
-  }, [customerId, refreshConversation])
+  }, [customerId, messenger, refreshConversation])
 
   const handleSend = () => {
-    if (!newMessage.trim() || !customerPhone) return
+    if (!newMessage.trim() || blocked || (!messenger && !customerPhone)) return
     const body = newMessage.trim()
     setNewMessage('')
 
@@ -138,11 +190,14 @@ export function SmsConversation({
       // Thrown inside a transition it would take the page down, so it is
       // caught and treated as a send that failed: the text goes back in the
       // box to send again.
-      const result = await sendSmsToCustomer({ customerId, body }).catch(() => null)
+      const result = await (messenger
+        ? sendMessengerToCustomer({ customerId, body })
+        : sendSmsToCustomer({ customerId, body })
+      ).catch(() => null)
       if (result?.success) {
         // Refresh conversation. The message went; a list that cannot be read
         // back now catches up on the next refresh.
-        const conv = await getConversation(customerId).catch(() => null)
+        const conv = await loadConversation().catch(() => null)
         if (conv?.success && conv.data) {
           setMessages(
             conv.data.messages.map((m) => ({
@@ -151,6 +206,9 @@ export function SmsConversation({
             }))
           )
           setNextCursor(conv.data.nextCursor)
+          if (messenger && 'lastInboundAt' in conv.data) {
+            setLastInboundAt(conv.data.lastInboundAt)
+          }
         }
       } else {
         if (!handleGated(result)) toast.error(result?.error ?? t('sendError'))
@@ -164,7 +222,7 @@ export function SmsConversation({
     startLoadMore(async () => {
       // Caught: thrown inside a transition it would take the page down. The
       // button is ready to try again.
-      const result = await getConversation(customerId, nextCursor).catch(() => null)
+      const result = await loadConversation(nextCursor).catch(() => null)
       if (result?.success && result.data) {
         const older = result.data.messages.map((m) => ({
           ...m,
@@ -204,7 +262,7 @@ export function SmsConversation({
     }
   }
 
-  if (!customerPhone) {
+  if (!messenger && !customerPhone) {
     return (
       <div className="flex flex-col items-center justify-center py-12">
         <MessageSquare className="mb-3 h-10 w-10 text-muted-foreground/40" />
@@ -296,13 +354,28 @@ export function SmsConversation({
 
       {/* Input area — pinned to bottom */}
       <div className="shrink-0 border-t bg-background p-4">
+        {messenger && replyWindow && (
+          <div className="mb-3 flex items-start gap-2 rounded-md border bg-muted/50 px-3 py-2 text-xs text-muted-foreground">
+            <Clock className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+            <div className="space-y-1">
+              {replyWindow.open && remainingLabel && (
+                <p>{t('messengerWindowOpen', { time: remainingLabel })}</p>
+              )}
+              {replyWindow.reason === 'expired' && <p>{t('messengerWindowClosed')}</p>}
+              {replyWindow.reason === 'none' && <p>{t('messengerWindowNoInbound')}</p>}
+              {blocked && customerPhone && <p>{t('messengerSendSmsInstead')}</p>}
+            </div>
+          </div>
+        )}
         <div className="mb-1.5 flex items-center justify-between">
-          <SmsTemplateMenu
-            className="h-7 px-2 text-xs text-muted-foreground"
-            variables={{ customer_name: customerName }}
-            onBeforeOpen={insert.remember}
-            onPick={insert.onPick}
-          />
+          {!blocked && (
+            <SmsTemplateMenu
+              className="h-7 px-2 text-xs text-muted-foreground"
+              variables={{ customer_name: customerName }}
+              onBeforeOpen={insert.remember}
+              onPick={insert.onPick}
+            />
+          )}
           {newMessage.length > 0 && (
             <span className="text-[10px] text-muted-foreground tabular-nums">
               {newMessage.length}
@@ -312,19 +385,22 @@ export function SmsConversation({
         <div className="flex items-end gap-2">
           <Textarea
             ref={insert.ref}
-            placeholder={t('placeholder', { name: customerName })}
+            placeholder={
+              blocked ? t('messengerLockedPlaceholder') : t('placeholder', { name: customerName })
+            }
             value={newMessage}
             onChange={(e) => setNewMessage(e.target.value)}
             onSelect={insert.remember}
             onClick={insert.remember}
             onKeyDown={handleKeyDown}
+            disabled={blocked}
             onKeyUp={insert.remember}
             rows={2}
             className="resize-none"
           />
           <Button
             onClick={handleSend}
-            disabled={isSending || !newMessage.trim()}
+            disabled={isSending || blocked || !newMessage.trim()}
             size="icon"
             aria-label={t('sendMessage')}
           >

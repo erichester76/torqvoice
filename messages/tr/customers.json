@@ -36,6 +36,8 @@
     "notFound": "Müşteri bulunamadı",
     "emailCopied": "E-posta panoya kopyalandı",
     "phoneCopied": "Telefon numarası panoya kopyalandı",
+    "messengerCopied": "Messenger kimliği kopyalandı",
+    "messengerLabel": "Messenger",
     "taxIdLabel": "Vergi no",
     "taxExemptBadge": "Vergiden muaf",
     "invoiceDesignBadge": "Fatura tasarımı: {name}",
@@ -48,7 +50,8 @@
       "requests": "Talepler ({count})",
       "sms": "SMS",
       "telegram": "Telegram",
-      "whatsapp": "WhatsApp"
+      "whatsapp": "WhatsApp",
+      "messenger": "Messenger"
     },
     "vehicleTable": {
       "plate": "Plaka",
@@ -84,6 +87,9 @@
     "namePlaceholder": "Ahmet Yılmaz",
     "emailPlaceholder": "ahmet@ornek.com.tr",
     "phonePlaceholder": "Telefon numarası",
+    "messenger": "Messenger",
+    "messengerPlaceholder": "Sayfa kimliği",
+    "messengerHint": "Bir Messenger konuşmasından gelen, Facebook sayfasına bağlı kimlik. Telefon numarası değildir.",
     "companyPlaceholder": "Şirket adı",
     "addressPlaceholder": "Sokak, posta kodu, şehir",
     "taxId": "Vergi numarası",

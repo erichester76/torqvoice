@@ -36,6 +36,8 @@
     "notFound": "Клиент не найден",
     "emailCopied": "Эл. почта скопирована в буфер обмена",
     "phoneCopied": "Номер телефона скопирован в буфер обмена",
+    "messengerCopied": "Идентификатор Messenger скопирован",
+    "messengerLabel": "Messenger",
     "taxIdLabel": "ИНН",
     "taxExemptBadge": "Освобожден от налога",
     "invoiceDesignBadge": "Дизайн счёта: {name}",
@@ -48,7 +50,8 @@
       "requests": "Заявки ({count})",
       "sms": "SMS",
       "telegram": "Telegram",
-      "whatsapp": "WhatsApp"
+      "whatsapp": "WhatsApp",
+      "messenger": "Messenger"
     },
     "vehicleTable": {
       "plate": "Госномер",
@@ -84,6 +87,9 @@
     "namePlaceholder": "Иван Иванов",
     "emailPlaceholder": "ivan@example.com",
     "phonePlaceholder": "Номер телефона",
+    "messenger": "Messenger",
+    "messengerPlaceholder": "Идентификатор страницы",
+    "messengerHint": "Идентификатор Facebook, привязанный к странице, из переписки Messenger. Это не номер телефона.",
     "companyPlaceholder": "Название компании",
     "addressPlaceholder": "Улица, индекс, город",
     "taxId": "ИНН / КПП",

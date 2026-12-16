@@ -36,6 +36,8 @@
     "notFound": "Kunde nicht gefunden",
     "emailCopied": "E-Mail in die Zwischenablage kopiert",
     "phoneCopied": "Telefonnummer in die Zwischenablage kopiert",
+    "messengerCopied": "Messenger-ID kopiert",
+    "messengerLabel": "Messenger",
     "taxIdLabel": "USt-IdNr.",
     "taxExemptBadge": "Steuerbefreit",
     "invoiceDesignBadge": "Rechnungsdesign: {name}",
@@ -48,7 +50,8 @@
       "requests": "Anfragen ({count})",
       "sms": "SMS",
       "telegram": "Telegram",
-      "whatsapp": "WhatsApp"
+      "whatsapp": "WhatsApp",
+      "messenger": "Messenger"
     },
     "vehicleTable": {
       "plate": "Kennzeichen",
@@ -84,6 +87,9 @@
     "namePlaceholder": "Max Mustermann",
     "emailPlaceholder": "max@beispiel.de",
     "phonePlaceholder": "Telefonnummer",
+    "messenger": "Messenger",
+    "messengerPlaceholder": "Seitenspezifische ID",
+    "messengerHint": "Die seitenspezifische Facebook-ID aus einer Messenger-Unterhaltung. Keine Telefonnummer.",
     "companyPlaceholder": "Firmenname",
     "addressPlaceholder": "Straße, PLZ, Ort",
     "taxId": "Steuer-/USt-IdNr.",

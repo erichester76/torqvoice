@@ -36,6 +36,8 @@
     "notFound": "Klientas nerastas",
     "emailCopied": "El. paštas nukopijuotas į iškarpinę",
     "phoneCopied": "Telefono numeris nukopijuotas į iškarpinę",
+    "messengerCopied": "Messenger id nukopijuotas",
+    "messengerLabel": "Messenger",
     "taxIdLabel": "PVM kodas",
     "taxExemptBadge": "Atleistas nuo mokesčio",
     "invoiceDesignBadge": "Sąskaitos dizainas: {name}",
@@ -48,7 +50,8 @@
       "requests": "Užklausos ({count})",
       "sms": "SMS",
       "telegram": "Telegram",
-      "whatsapp": "„WhatsApp“"
+      "whatsapp": "„WhatsApp“",
+      "messenger": "Messenger"
     },
     "vehicleTable": {
       "plate": "Valst. Nr.",
@@ -84,6 +87,9 @@
     "namePlaceholder": "Jonas Jonaitis",
     "emailPlaceholder": "jonas@example.com",
     "phonePlaceholder": "Telefono numeris",
+    "messenger": "Messenger",
+    "messengerPlaceholder": "Puslapio id",
+    "messengerHint": "Facebook id, susietas su puslapiu, iš Messenger pokalbio. Tai ne telefono numeris.",
     "companyPlaceholder": "Įmonės pavadinimas",
     "addressPlaceholder": "Gatvė, pašto kodas, miestas",
     "taxId": "PVM kodas",

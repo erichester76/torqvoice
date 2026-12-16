@@ -385,7 +385,9 @@
         "authToken": "Autentifikavimo žetonas (Auth token)"
       },
       "settings": {
-        "phoneNumber": "Siųsti iš šio numerio"
+        "phoneNumber": "Siųsti iš šio numerio",
+        "messengerPageId": "Facebook puslapio ID",
+        "messengerPageIdHelp": "Twilio konsolėje, skiltyje Facebook Messenger. Atsakymai siunčiami iš messenger: ir šio id. Palikite tuščią, jei siunčiate tik SMS."
       }
     },
     "vonage-sms": {

@@ -29,6 +29,9 @@ model Customer {
   poRequired       Boolean   @default(false)
   notes            String?
   telegramChatId   String?
+  /// Facebook page-scoped id for Messenger via Twilio (`messenger:<id>` on
+  /// the wire). Not a phone number, and not run through phone normalization.
+  messengerPsid    String?
   createdAt        DateTime  @default(now())
   updatedAt        DateTime  @updatedAt
 
@@ -67,6 +70,7 @@ model Customer {
   importBatch   ImportBatch? @relation(fields: [importBatchId], references: [id], onDelete: SetNull)
 
   @@unique([organizationId, customerNumber])
+  @@unique([organizationId, messengerPsid])
   @@index([organizationId])
   @@index([importBatchId])
   @@index([invoiceDesignId])

@@ -111,7 +111,17 @@ const SMS: MessagingProvider[] = [
         generated: true,
       }),
     ],
-    settings: [fromNumber(ORG_SMS_KEYS.SMS_PHONE_NUMBER)],
+    settings: [
+      fromNumber(ORG_SMS_KEYS.SMS_PHONE_NUMBER),
+      {
+        key: 'messengerPageId',
+        type: 'text',
+        label: 'messengerPageId',
+        help: 'messengerPageIdHelp',
+        required: false,
+        legacy: ORG_SMS_KEYS.SMS_TWILIO_MESSENGER_PAGE_ID,
+      },
+    ],
   },
   {
     id: 'vonage-sms',

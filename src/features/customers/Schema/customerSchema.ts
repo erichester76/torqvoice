@@ -7,6 +7,7 @@ import {
   SHORT_TEXT_MAX_LENGTH,
 } from '@/lib/input-limits'
 
+import { normalizeMessengerPsid } from '@/lib/messenger-address'
 import { isPhoneNumber } from '../Lib/phoneNumber'
 
 export const createCustomerSchema = z.object({
@@ -21,6 +22,22 @@ export const createCustomerSchema = z.object({
     .refine(isPhoneNumber, {
       message: 'Enter a phone number: digits, spaces and + - ( ) .',
       params: { fieldIssue: 'phone' },
+    })
+    .optional(),
+  /**
+   * Facebook page-scoped id for Messenger via Twilio. A pasted `messenger:`
+   * address is stored as the id alone. Empty clears it. Not a phone number.
+   */
+  messengerPsid: z
+    .string()
+    .max(SHORT_TEXT_MAX_LENGTH)
+    .refine((value) => value.trim() === '' || normalizeMessengerPsid(value) !== null, {
+      message: 'Enter the Messenger id, or messenger: and the id.',
+    })
+    .transform((value) => {
+      const trimmed = value.trim()
+      if (!trimmed) return ''
+      return normalizeMessengerPsid(trimmed) ?? ''
     })
     .optional(),
   address: z.string().max(ADDRESS_MAX_LENGTH).optional(),

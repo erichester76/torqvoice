@@ -19,7 +19,7 @@ export function generateMetadata() {
   return pageTitle('messages')
 }
 
-const CHANNELS: MessagingChannel[] = ['sms', 'whatsapp', 'telegram', 'email', 'portal']
+const CHANNELS: MessagingChannel[] = ['sms', 'whatsapp', 'telegram', 'email', 'portal', 'messenger']
 
 type SearchParams = Record<string, string | string[] | undefined>
 
@@ -44,7 +44,7 @@ async function resolveFocus(sp: SearchParams, organizationId: string): Promise<I
   // A text from an unknown number whose sender has since been added as a
   // customer: its notification still names the number, but the texts now
   // live in the customer's thread.
-  if (!customerId && contact && channel === 'sms') {
+  if (!customerId && contact && (channel === 'sms' || channel === 'messenger')) {
     const claimed = await db.smsMessage.findFirst({
       where: { organizationId, direction: 'inbound', fromNumber: contact },
       orderBy: { createdAt: 'desc' },
@@ -56,21 +56,29 @@ async function resolveFocus(sp: SearchParams, organizationId: string): Promise<I
   if (customerId) {
     const customer = await db.customer.findFirst({
       where: { id: customerId, organizationId },
-      select: { id: true, name: true, phone: true, email: true },
+      select: { id: true, name: true, phone: true, email: true, messengerPsid: true },
     })
     if (!customer) return null
     // A portal thread is listed under the customer's email, or their number.
+    // Messenger is the page-scoped id, never the phone.
     const contact =
       channel === 'email'
         ? customer.email
         : channel === 'portal'
           ? customer.email || customer.phone
-          : customer.phone
+          : channel === 'messenger'
+            ? customer.messengerPsid
+              ? `messenger:${customer.messengerPsid}`
+              : ''
+            : customer.phone
     return { channel, customerId: customer.id, name: customer.name, contact: contact ?? '' }
   }
   // A number or an email address that matched no customer: the thread is
   // filed under the contact itself.
-  if (contact && (channel === 'sms' || channel === 'whatsapp' || channel === 'email')) {
+  if (
+    contact &&
+    (channel === 'sms' || channel === 'whatsapp' || channel === 'email' || channel === 'messenger')
+  ) {
     const named = channel === 'email' ? contact.toLowerCase() : contact
     return { channel, customerId: null, name: named, contact: named }
   }

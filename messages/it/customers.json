@@ -36,6 +36,8 @@
     "notFound": "Cliente non trovato",
     "emailCopied": "Email copiata negli appunti",
     "phoneCopied": "Numero di telefono copiato negli appunti",
+    "messengerCopied": "ID Messenger copiato",
+    "messengerLabel": "Messenger",
     "taxIdLabel": "P. IVA",
     "taxExemptBadge": "Esente da imposta",
     "invoiceDesignBadge": "Design fattura: {name}",
@@ -48,7 +50,8 @@
       "requests": "Richieste ({count})",
       "sms": "SMS",
       "telegram": "Telegram",
-      "whatsapp": "WhatsApp"
+      "whatsapp": "WhatsApp",
+      "messenger": "Messenger"
     },
     "vehicleTable": {
       "plate": "Targa",
@@ -84,6 +87,9 @@
     "namePlaceholder": "Mario Rossi",
     "emailPlaceholder": "mario@esempio.it",
     "phonePlaceholder": "Numero di telefono",
+    "messenger": "Messenger",
+    "messengerPlaceholder": "ID della pagina",
+    "messengerHint": "L’id Facebook legato alla pagina, da una conversazione Messenger. Non è un numero di telefono.",
     "companyPlaceholder": "Nome azienda",
     "addressPlaceholder": "Via, CAP, città",
     "taxId": "Partita IVA / CF",

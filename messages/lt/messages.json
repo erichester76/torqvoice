@@ -48,7 +48,12 @@
     "deleteError": "Nepavyko ištrinti žinutės",
     "sendError": "Nepavyko išsiųsti SMS",
     "sendMessage": "Siųsti žinutę",
-    "sharedNumber": "Išsiųsta iš bendro Torqvoice numerio, iki {limit} SMS per dieną. Ilga SMS žinutė skaičiuojama kaip kelios. Atsakymai į jį jūsų nepasieks. Prijunkite savo SMS tiekėją skiltyje Nustatymai, kad galėtumėte ir siųsti, ir gauti žinutes."
+    "sharedNumber": "Išsiųsta iš bendro Torqvoice numerio, iki {limit} SMS per dieną. Ilga SMS žinutė skaičiuojama kaip kelios. Atsakymai į jį jūsų nepasieks. Prijunkite savo SMS tiekėją skiltyje Nustatymai, kad galėtumėte ir siųsti, ir gauti žinutes.",
+    "messengerWindowOpen": "Galite atsakyti „Messenger“ {time}",
+    "messengerWindowClosed": "24 valandų „Messenger“ atsakymo laukas baigėsi. Klientas turi parašyti dar kartą, kad galėtumėte atsakyti.",
+    "messengerWindowNoInbound": "Dar negavote šio kliento „Messenger“ žinutės. Jis turi parašyti, kad galėtumėte atsakyti.",
+    "messengerSendSmsInstead": "Vietoje to galite jam išsiųsti SMS.",
+    "messengerLockedPlaceholder": "Laukiama, kol klientas parašys „Messenger“"
   },
   "sendDialog": {
     "send": "Siųsti {label}",

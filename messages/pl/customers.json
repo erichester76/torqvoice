@@ -36,6 +36,8 @@
     "notFound": "Nie znaleziono klienta",
     "emailCopied": "E-mail skopiowany do schowka",
     "phoneCopied": "Numer telefonu skopiowany do schowka",
+    "messengerCopied": "Skopiowano identyfikator Messenger",
+    "messengerLabel": "Messenger",
     "taxIdLabel": "NIP",
     "taxExemptBadge": "Zwolniony z podatku",
     "invoiceDesignBadge": "Projekt faktury: {name}",
@@ -48,7 +50,8 @@
       "requests": "Zlecenia ({count})",
       "sms": "SMS",
       "telegram": "Telegram",
-      "whatsapp": "WhatsApp"
+      "whatsapp": "WhatsApp",
+      "messenger": "Messenger"
     },
     "vehicleTable": {
       "plate": "Tablica",
@@ -84,6 +87,9 @@
     "namePlaceholder": "Jan Kowalski",
     "emailPlaceholder": "jan@przyklad.pl",
     "phonePlaceholder": "Numer telefonu",
+    "messenger": "Messenger",
+    "messengerPlaceholder": "Identyfikator strony",
+    "messengerHint": "Identyfikator Facebook przypisany do strony, z rozmowy Messenger. To nie jest numer telefonu.",
     "companyPlaceholder": "Nazwa firmy",
     "addressPlaceholder": "Ulica, kod pocztowy, miasto",
     "taxId": "NIP",

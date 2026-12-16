@@ -18,13 +18,28 @@ import { getFeatures, FeatureGatedError } from '@/lib/features'
 import { countCustomersTowardLimit } from '@/lib/customer-limit'
 import { createDraftServiceRecord } from '@/features/vehicles/Actions/createDraftServiceRecord'
 import { claimWhatsappMessagesForCustomer } from '@/lib/whatsapp'
-import { claimSmsMessagesForCustomer } from '@/lib/sms-inbound'
+import { claimMessengerMessagesForCustomer, claimSmsMessagesForCustomer } from '@/lib/sms-inbound'
 import { claimEmailMessagesForCustomer } from '@/features/messaging/Lib/emailClaim.server'
 import { serviceDateOrderBy } from '@/lib/date-sort'
 import { clearedToNull } from '@/lib/clearable'
 import { Prisma } from '@/generated/prisma/client'
 import { NAME_FOLD, foldName, normalizeName } from '@/lib/name-similarity'
 import { requestTitle } from '@/features/portal/Lib/requestText'
+
+/** Which unique index refused the write, so a duplicate Messenger id is not called a customer number. */
+function uniqueCustomerMessage(err: unknown): string | null {
+  if (!err || typeof err !== 'object' || (err as { code?: string }).code !== 'P2002') return null
+  const target = (err as { meta?: { target?: unknown } }).meta?.target
+  const fields = Array.isArray(target)
+    ? target.map(String)
+    : typeof target === 'string'
+      ? [target]
+      : []
+  if (fields.some((field) => field.includes('messengerPsid'))) {
+    return 'Another customer already has this Messenger id'
+  }
+  return 'Customer number is already in use'
+}
 
 /**
  * A design a customer is being pointed at has to be this workshop's and an
@@ -170,6 +185,7 @@ export async function createCustomer(input: unknown) {
               customerNumber,
               email: data.email || null,
               countryCode: data.countryCode || null,
+              messengerPsid: data.messengerPsid || null,
               userId,
               organizationId,
             },
@@ -185,15 +201,15 @@ export async function createCustomer(input: unknown) {
         // Someone added from an unknown number or email address keeps the
         // thread that prompted it.
         await claimSmsMessagesForCustomer(organizationId, customer.id, customer.phone)
+        await claimMessengerMessagesForCustomer(organizationId, customer.id, customer.messengerPsid)
         await claimWhatsappMessagesForCustomer(organizationId, customer.id, customer.phone)
         await claimEmailMessagesForCustomer(organizationId, customer.id, customer.email)
 
         revalidatePath('/customers')
         return customer
       } catch (err: unknown) {
-        if (err && typeof err === 'object' && (err as { code?: string }).code === 'P2002') {
-          throw new Error('Customer number is already in use')
-        }
+        const taken = uniqueCustomerMessage(err)
+        if (taken) throw new Error(taken)
         throw err
       }
     },
@@ -240,6 +256,7 @@ export async function updateCustomer(input: unknown) {
             taxId: clearedToNull(data.taxId),
             countryCode: clearedToNull(data.countryCode),
             notes: clearedToNull(data.notes),
+            messengerPsid: clearedToNull(data.messengerPsid),
           },
         })
       let result
@@ -254,12 +271,14 @@ export async function updateCustomer(input: unknown) {
             })
           : await updateWith(db)
       } catch (err: unknown) {
-        if (err && typeof err === 'object' && (err as { code?: string }).code === 'P2002') {
-          throw new Error('Customer number is already in use')
-        }
+        const taken = uniqueCustomerMessage(err)
+        if (taken) throw new Error(taken)
         throw err
       }
       if (result.count === 0) throw new Error('Customer not found')
+      if (data.messengerPsid) {
+        await claimMessengerMessagesForCustomer(organizationId, id, data.messengerPsid)
+      }
       if (data.phone) {
         await claimSmsMessagesForCustomer(organizationId, id, data.phone)
         await claimWhatsappMessagesForCustomer(organizationId, id, data.phone)

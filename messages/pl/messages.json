@@ -48,7 +48,12 @@
     "deleteError": "Nie udało się usunąć wiadomości",
     "sendError": "Nie udało się wysłać SMS",
     "sendMessage": "Wyślij wiadomość",
-    "sharedNumber": "Wysłano ze wspólnego numeru Torqvoice, do {limit} SMS-ów dziennie. Długi SMS liczy się jako kilka. Odpowiedzi na ten numer do Ciebie nie dotrą. Podłącz własnego dostawcę SMS w Ustawieniach, aby wysyłać i odbierać wiadomości."
+    "sharedNumber": "Wysłano ze wspólnego numeru Torqvoice, do {limit} SMS-ów dziennie. Długi SMS liczy się jako kilka. Odpowiedzi na ten numer do Ciebie nie dotrą. Podłącz własnego dostawcę SMS w Ustawieniach, aby wysyłać i odbierać wiadomości.",
+    "messengerWindowOpen": "Możesz odpowiadać na Messenger przez {time}",
+    "messengerWindowClosed": "24-godzinne okno odpowiedzi na Messenger zostało zamknięte. Klient musi napisać ponownie, zanim będziesz móc odpowiedzieć.",
+    "messengerWindowNoInbound": "Nie otrzymałeś jeszcze wiadomości Messenger od tego klienta. Klient musi napisać, zanim będziesz móc odpowiedzieć.",
+    "messengerSendSmsInstead": "Możesz zamiast tego wysłać mu SMS-a.",
+    "messengerLockedPlaceholder": "Oczekiwanie na wiadomość klienta na Messenger"
   },
   "sendDialog": {
     "send": "Wyślij {label}",

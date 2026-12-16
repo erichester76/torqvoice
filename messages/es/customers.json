@@ -36,6 +36,8 @@
     "notFound": "Cliente no encontrado",
     "emailCopied": "Correo electrónico copiado al portapapeles",
     "phoneCopied": "Número de teléfono copiado al portapapeles",
+    "messengerCopied": "Id de Messenger copiado",
+    "messengerLabel": "Messenger",
     "taxIdLabel": "NIF",
     "taxExemptBadge": "Exento de impuestos",
     "invoiceDesignBadge": "Diseño de factura: {name}",
@@ -48,7 +50,8 @@
       "requests": "Solicitudes ({count})",
       "sms": "SMS",
       "telegram": "Telegram",
-      "whatsapp": "WhatsApp"
+      "whatsapp": "WhatsApp",
+      "messenger": "Messenger"
     },
     "vehicleTable": {
       "plate": "Placa",
@@ -84,6 +87,9 @@
     "namePlaceholder": "Juan García",
     "emailPlaceholder": "juan@ejemplo.com",
     "phonePlaceholder": "Número de teléfono",
+    "messenger": "Messenger",
+    "messengerPlaceholder": "ID de la página",
+    "messengerHint": "El id de ámbito de página de Facebook, de una conversación de Messenger. No es un teléfono.",
     "companyPlaceholder": "Nombre de la empresa",
     "addressPlaceholder": "Calle, código postal, ciudad",
     "taxId": "NIF / CIF",

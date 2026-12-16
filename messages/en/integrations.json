@@ -385,7 +385,9 @@
         "authToken": "Auth token"
       },
       "settings": {
-        "phoneNumber": "Send from this number"
+        "phoneNumber": "Send from this number",
+        "messengerPageId": "Facebook Page ID",
+        "messengerPageIdHelp": "From the Twilio Console, under Facebook Messenger. Replies are sent from messenger: and this id. Leave it empty to send text messages only."
       }
     },
     "vonage-sms": {

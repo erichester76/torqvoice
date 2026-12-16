@@ -25,7 +25,10 @@ vi.mock('@/lib/features', () => ({
   FeatureGatedError: class FeatureGatedError extends Error {},
 }))
 vi.mock('@/lib/whatsapp', () => ({ claimWhatsappMessagesForCustomer: vi.fn() }))
-vi.mock('@/lib/sms-inbound', () => ({ claimSmsMessagesForCustomer: vi.fn() }))
+vi.mock('@/lib/sms-inbound', () => ({
+  claimSmsMessagesForCustomer: vi.fn(),
+  claimMessengerMessagesForCustomer: vi.fn(),
+}))
 vi.mock('@/features/messaging/Lib/emailClaim.server', () => ({
   claimEmailMessagesForCustomer: vi.fn(),
 }))

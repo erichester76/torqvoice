@@ -36,6 +36,8 @@
     "notFound": "Klant niet gevonden",
     "emailCopied": "E-mailadres gekopieerd naar klembord",
     "phoneCopied": "Telefoonnummer gekopieerd naar klembord",
+    "messengerCopied": "Messenger-id gekopieerd",
+    "messengerLabel": "Messenger",
     "taxIdLabel": "Btw-nr.",
     "taxExemptBadge": "Belastingvrijgesteld",
     "invoiceDesignBadge": "Factuurontwerp: {name}",
@@ -48,7 +50,8 @@
       "requests": "Aanvragen ({count})",
       "sms": "SMS",
       "telegram": "Telegram",
-      "whatsapp": "WhatsApp"
+      "whatsapp": "WhatsApp",
+      "messenger": "Messenger"
     },
     "vehicleTable": {
       "plate": "Kenteken",
@@ -84,6 +87,9 @@
     "namePlaceholder": "Jan de Vries",
     "emailPlaceholder": "jan@voorbeeld.nl",
     "phonePlaceholder": "Telefoonnummer",
+    "messenger": "Messenger",
+    "messengerPlaceholder": "Pagina-id",
+    "messengerHint": "Het Facebook-id dat bij de pagina hoort, uit een Messenger-gesprek. Geen telefoonnummer.",
     "companyPlaceholder": "Bedrijfsnaam",
     "addressPlaceholder": "Straat, postcode, plaats",
     "taxId": "Btw-nummer",

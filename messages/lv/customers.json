@@ -36,6 +36,8 @@
     "notFound": "Klients nav atrasts",
     "emailCopied": "E-pasts nokopēts starpliktuvē",
     "phoneCopied": "Tālruņa numurs nokopēts starpliktuvē",
+    "messengerCopied": "Messenger id nokopēts",
+    "messengerLabel": "Messenger",
     "taxIdLabel": "Nodokļu numurs",
     "taxExemptBadge": "Atbrīvots no nodokļa",
     "invoiceDesignBadge": "Rēķina dizains: {name}",
@@ -48,7 +50,8 @@
       "requests": "Pieprasījumi ({count})",
       "sms": "SMS",
       "telegram": "Telegram",
-      "whatsapp": "WhatsApp"
+      "whatsapp": "WhatsApp",
+      "messenger": "Messenger"
     },
     "vehicleTable": {
       "plate": "Numurs",
@@ -84,6 +87,9 @@
     "namePlaceholder": "Jānis Bērziņš",
     "emailPlaceholder": "john@example.com",
     "phonePlaceholder": "Tālruņa numurs",
+    "messenger": "Messenger",
+    "messengerPlaceholder": "Lapas id",
+    "messengerHint": "Facebook id, kas piesaistīts lapai, no Messenger sarunas. Tas nav tālruņa numurs.",
     "companyPlaceholder": "Uzņēmuma nosaukums",
     "addressPlaceholder": "Iela, pasta indekss, pilsēta",
     "taxId": "PVN / nodokļu numurs",

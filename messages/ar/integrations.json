@@ -385,7 +385,9 @@
         "authToken": "رمز المصادقة (Auth token)"
       },
       "settings": {
-        "phoneNumber": "الإرسال من هذا الرقم"
+        "phoneNumber": "الإرسال من هذا الرقم",
+        "messengerPageId": "معرّف صفحة فيسبوك",
+        "messengerPageIdHelp": "من وحدة تحكم Twilio، ضمن Facebook Messenger. تُرسل الردود من messenger: وهذا المعرّف. اتركه فارغاً إذا كنت ترسل رسائل SMS فقط."
       }
     },
     "vonage-sms": {
