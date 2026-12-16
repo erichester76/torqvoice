@@ -70,6 +70,7 @@ model Organization {
   serviceRecordEquipment      ServiceRecordEquipment[]
   quoteEquipment              QuoteEquipment[]
   smsMessages                 SmsMessage[]
+  smsTemplates                SmsTemplate[]
   telegramMessages            TelegramMessage[]
   whatsappMessages            WhatsappMessage[]
   portalMessages              PortalMessage[]

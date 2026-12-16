@@ -8,6 +8,7 @@ import { Textarea } from '@/components/ui/textarea'
 import { handleGated } from '@/components/upgrade-gate'
 import { SmsTemplateMenu } from './SmsTemplateMenu'
 import { Clock, Loader2, Send, MessageSquare, ChevronUp, Trash2 } from 'lucide-react'
+import { useSmsTemplateInsert } from './useSmsTemplateInsert'
 import { cn } from '@/lib/utils'
 import { messengerRemainingParts, messengerReplyWindow } from '@/lib/messenger-window'
 import {
@@ -67,6 +68,7 @@ export function SmsConversation({
   const [messages, setMessages] = useState<Message[]>(initialMessages)
   const [nextCursor, setNextCursor] = useState<string | null>(initialNextCursor)
   const [newMessage, setNewMessage] = useState('')
+  const insert = useSmsTemplateInsert(newMessage, setNewMessage)
   const [mounted, setMounted] = useState(false)
   const [lastInboundAt, setLastInboundAt] = useState<string | Date | null>(initialLastInboundAt)
   const [now, setNow] = useState<Date>(() => new Date())
@@ -369,9 +371,9 @@ export function SmsConversation({
           {!blocked && (
             <SmsTemplateMenu
               className="h-7 px-2 text-xs text-muted-foreground"
-              onPick={(body) =>
-                setNewMessage((current) => (current ? `${current}\n${body}` : body))
-              }
+              variables={{ customer_name: customerName }}
+              onBeforeOpen={insert.remember}
+              onPick={insert.onPick}
             />
           )}
           {newMessage.length > 0 && (
@@ -382,13 +384,17 @@ export function SmsConversation({
         </div>
         <div className="flex items-end gap-2">
           <Textarea
+            ref={insert.ref}
             placeholder={
               blocked ? t('messengerLockedPlaceholder') : t('placeholder', { name: customerName })
             }
             value={newMessage}
             onChange={(e) => setNewMessage(e.target.value)}
+            onSelect={insert.remember}
+            onClick={insert.remember}
             onKeyDown={handleKeyDown}
             disabled={blocked}
+            onKeyUp={insert.remember}
             rows={2}
             className="resize-none"
           />

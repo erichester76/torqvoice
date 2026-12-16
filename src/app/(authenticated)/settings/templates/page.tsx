@@ -11,6 +11,7 @@ import { listMarkTypes } from '@/features/condition-map/Actions/markTypeActions'
 import { db } from '@/lib/db'
 import { getTranslations } from 'next-intl/server'
 import { smsTemplateDefaults } from '@/features/sms/Lib/smsTemplateDefaults.server'
+import { sortUserSmsTemplates } from '@/features/sms/Lib/userSmsTemplates'
 import {
   getInvoiceLayoutConfig,
   getQuoteLayoutConfig,
@@ -138,6 +139,12 @@ export default async function TemplatePage() {
   // The same defaults a text falls back to when it is sent: the workshop's
   // language, not whoever is looking at this page.
   const smsDefaultMap = await smsTemplateDefaults(data.organizationId)
+  const userSmsTemplates = sortUserSmsTemplates(
+    await db.smsTemplate.findMany({
+      where: { organizationId: data.organizationId },
+      select: { id: true, name: true, body: true },
+    })
+  )
 
   const smsTemplates: Record<string, string> = {}
   for (const key of Object.keys(smsDefaultMap)) {
@@ -174,6 +181,7 @@ export default async function TemplatePage() {
       smsEnabled={features.sms ?? false}
       initialSmsTemplates={smsTemplates}
       smsDefaults={smsDefaultMap}
+      userSmsTemplates={userSmsTemplates}
       logoUrl={settings[SETTING_KEYS.COMPANY_LOGO] || undefined}
       workshop={workshop}
       savedDesigns={savedDesigns}

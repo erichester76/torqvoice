@@ -16,6 +16,7 @@ import { smsSegmentCount } from '@/lib/sms-segments'
 import { searchSmsRecipients, sendSmsToCustomer } from '../Actions/smsActions'
 import { SharedNumberNotice } from './SharedNumberNotice'
 import { SmsTemplateMenu } from './SmsTemplateMenu'
+import { useSmsTemplateInsert } from './useSmsTemplateInsert'
 
 interface Recipient {
   id: string
@@ -50,6 +51,7 @@ export function NewSmsDialog({
   const [searching, setSearching] = useState(false)
   const [body, setBody] = useState('')
   const [sending, setSending] = useState(false)
+  const insert = useSmsTemplateInsert(body, setBody)
 
   const runSearch = useMemo(
     () => async (term: string | undefined) => {
@@ -180,15 +182,19 @@ export function NewSmsDialog({
                 <Label htmlFor="new-sms-body">{t('messageLabel')}</Label>
                 <SmsTemplateMenu
                   className="h-7 px-2 text-xs text-muted-foreground"
-                  onPick={(template) =>
-                    setBody((current) => (current ? `${current}\n${template}` : template))
-                  }
+                  variables={{ customer_name: recipient.name }}
+                  onBeforeOpen={insert.remember}
+                  onPick={insert.onPick}
                 />
               </div>
               <Textarea
                 id="new-sms-body"
+                ref={insert.ref}
                 value={body}
                 onChange={(e) => setBody(e.target.value)}
+                onSelect={insert.remember}
+                onKeyUp={insert.remember}
+                onClick={insert.remember}
                 placeholder={t('messagePlaceholder', { name: recipient.name })}
                 rows={5}
                 autoFocus

@@ -11,6 +11,8 @@ import { handleGated } from '@/components/upgrade-gate'
 import { useGlassModal } from '@/components/glass-modal'
 import { sendSmsToCustomer } from '../Actions/smsActions'
 import { SharedNumberNotice } from './SharedNumberNotice'
+import { SmsTemplateMenu } from './SmsTemplateMenu'
+import { useSmsTemplateInsert } from './useSmsTemplateInsert'
 
 interface SendSmsDialogProps {
   open: boolean
@@ -22,6 +24,8 @@ interface SendSmsDialogProps {
   defaultMessage?: string
   relatedEntityType?: string
   relatedEntityId?: string
+  /** Tokens this screen can fill, besides the customer's name. */
+  variables?: Partial<Record<string, string | null | undefined>>
 }
 
 export function SendSmsDialog({
@@ -34,6 +38,7 @@ export function SendSmsDialog({
   defaultMessage = '',
   relatedEntityType,
   relatedEntityId,
+  variables,
 }: SendSmsDialogProps) {
   const modal = useGlassModal()
   const t = useTranslations('messages.sendDialog')
@@ -41,6 +46,7 @@ export function SendSmsDialog({
   const te = useTranslations('common.errors')
   const [sending, setSending] = useState(false)
   const [message, setMessage] = useState(defaultMessage)
+  const insert = useSmsTemplateInsert(message, setMessage)
 
   const handleSend = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -83,12 +89,24 @@ export function SendSmsDialog({
             <span className="text-sm text-muted-foreground">{customerPhone}</span>
           </div>
           <div className="space-y-2">
-            <Label htmlFor="sms-message">{t('message')}</Label>
+            <div className="flex items-center justify-between">
+              <Label htmlFor="sms-message">{t('message')}</Label>
+              <SmsTemplateMenu
+                className="h-7 px-2 text-xs text-muted-foreground"
+                variables={{ customer_name: customerName, ...variables }}
+                onBeforeOpen={insert.remember}
+                onPick={insert.onPick}
+              />
+            </div>
             <Textarea
               id="sms-message"
+              ref={insert.ref}
               placeholder={t('placeholder')}
               value={message}
               onChange={(e) => setMessage(e.target.value)}
+              onSelect={insert.remember}
+              onKeyUp={insert.remember}
+              onClick={insert.remember}
               rows={4}
               required
             />

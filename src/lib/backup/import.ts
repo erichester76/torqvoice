@@ -754,6 +754,7 @@ export async function restoreBackup(
           AppSetting: () => tx.appSetting.deleteMany({ where: { organizationId } }),
           DocumentDesign: () => tx.documentDesign.deleteMany({ where: { organizationId } }),
           EmailTemplate: () => tx.emailTemplate.deleteMany({ where: { organizationId } }),
+          SmsTemplate: () => tx.smsTemplate.deleteMany({ where: { organizationId } }),
           DocumentDesignSnapshot: () =>
             tx.documentDesignSnapshot.deleteMany({ where: { organizationId } }),
           DocumentAssetSnapshot: () =>
@@ -912,6 +913,23 @@ export async function restoreBackup(
               subject: (t.subject as string) || '',
               blocks: rewriteAssets(t.blocks ?? []) as Prisma.InputJsonValue,
               theme: rewriteAssets(t.theme ?? {}) as Prisma.InputJsonValue,
+              createdAt: toSafeDate(t.createdAt as string),
+              updatedAt: toSafeDate(t.updatedAt as string),
+            })),
+          })
+        }
+        // The workshop's own SMS texts. Plain strings, no uploads inside them.
+        if (data.smsTemplates?.length) {
+          const rows = (data.smsTemplates as Record<string, unknown>[]).filter(
+            (t) =>
+              typeof t.id === 'string' && typeof t.name === 'string' && typeof t.body === 'string'
+          )
+          await tx.smsTemplate.createMany({
+            data: rows.map((t) => ({
+              id: t.id as string,
+              organizationId: ctx.organizationId,
+              name: t.name as string,
+              body: t.body as string,
               createdAt: toSafeDate(t.createdAt as string),
               updatedAt: toSafeDate(t.updatedAt as string),
             })),

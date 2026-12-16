@@ -89,6 +89,7 @@ export function useServiceActions({
   const [showEmailDialog, setShowEmailDialog] = useState(false)
   const [showPaymentNotifyDialog, setShowPaymentNotifyDialog] = useState(false)
   const [paymentNotifyMessage, setPaymentNotifyMessage] = useState('')
+  const [paymentNotifyAmount, setPaymentNotifyAmount] = useState('')
 
   const {
     selectedVehicleId,
@@ -452,6 +453,7 @@ export function useServiceActions({
       tplData?.templates[SETTING_KEYS.SMS_TEMPLATE_PAYMENT_RECEIVED] ||
       SMS_TEMPLATE_DEFAULTS[SETTING_KEYS.SMS_TEMPLATE_PAYMENT_RECEIVED] ||
       ''
+    setPaymentNotifyAmount(amount)
     setPaymentNotifyMessage(
       interpolateSmsTemplate(tpl, {
         amount,
@@ -599,6 +601,7 @@ export function useServiceActions({
     showPaymentNotifyDialog,
     setShowPaymentNotifyDialog,
     paymentNotifyMessage,
+    paymentNotifyAmount,
     // Carousel
     carouselIndex,
     setCarouselIndex,
