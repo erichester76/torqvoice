@@ -58,7 +58,8 @@
       "receive": "Innkommende svar"
     },
     "email": {
-      "send": "Utgående e-post"
+      "send": "Utgående e-post",
+      "receive": "Innkommende svar"
     },
     "vehicle": {
       "lookup": "Oppslag på skilt og understellsnummer",
@@ -479,6 +480,27 @@
         "secure": "Koble til med TLS fra start",
         "requireTls": "Krev at serveren oppgraderer til TLS",
         "rejectUnauthorized": "Avvis sertifikater som ikke kan verifiseres"
+      }
+    },
+    "imap": {
+      "description": "Følg en postkasse på din egen e-postserver, som Stalwart, og legg kunders svar i Meldingsinnboksen. Bare e-post som kommer inn etter at tilkoblingen er opprettet, legges inn.",
+      "fields": {
+        "host": "Server",
+        "port": "Port",
+        "user": "Brukernavn",
+        "pass": "Passord"
+      },
+      "settings": {
+        "mailbox": "Postkasse",
+        "mailboxHelp": "Postkassemappen som skal følges, vanligvis INBOX. E-post som kommer dit, sjekkes hvert par minutter.",
+        "secure": "Koble til med TLS fra start",
+        "secureHelp": "På for port 993. Slå av for en server som oppgraderer til TLS på port 143.",
+        "rejectUnauthorized": "Avvis sertifikater som ikke kan verifiseres",
+        "rejectUnauthorizedHelp": "La stå på med mindre e-postserveren bruker et selvsignert sertifikat du stoler på.",
+        "markRead": "Merk innlagt e-post som lest",
+        "markReadHelp": "Bare e-post som ble lagt inn eller bevisst hoppet over, merkes som lest, så samme svar ikke sjekkes igjen i e-postappen.",
+        "ignoreFrom": "Ignorer e-post fra",
+        "ignoreFromHelp": "Adresser i din egen verksted, atskilt med komma, der meldinger ikke skal bli kundetråder."
       }
     },
     "resend": {
@@ -1274,6 +1296,9 @@
     },
     "einvoice": {
       "status": "Leveringsstatus for e-faktura"
+    },
+    "inbound": {
+      "poll": "Sjekk postkassen for svar"
     }
   },
   "backupAlerts": {

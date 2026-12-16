@@ -58,7 +58,8 @@
       "receive": "Atbildes ienākošas"
     },
     "email": {
-      "send": "E-pasts izejošs"
+      "send": "E-pasts izejošs",
+      "receive": "Atbildes ienākošas"
     },
     "vehicle": {
       "lookup": "Numura un VIN meklēšana",
@@ -479,6 +480,27 @@
         "secure": "Savienoties ar TLS no paša sākuma",
         "requireTls": "Prasīt, lai serveris pārietu uz TLS",
         "rejectUnauthorized": "Noraidīt sertifikātu, kas neatbilst pārbaudei"
+      }
+    },
+    "imap": {
+      "description": "Uzraugiet pastkasti savā pasta serverī, piemēram, Stalwart, un saglabājiet klientu atbildes ziņojumu iesūtnē. Tiek saglabāta tikai pasts, kas saņemts pēc savienojuma izveidošanas.",
+      "fields": {
+        "host": "Serveris",
+        "port": "Ports",
+        "user": "Lietotājvārds",
+        "pass": "Parole"
+      },
+      "settings": {
+        "mailbox": "Pastkaste",
+        "mailboxHelp": "Uzraugāmā pastkastes mape, parasti INBOX. Saņemtais pasts tiek pārbaudīts ik pēc pāris minūtēm.",
+        "secure": "Savienoties ar TLS no paša sākuma",
+        "secureHelp": "Ieslēgts 993. portam. Izslēdziet serverim, kas 143. portā pāriet uz TLS.",
+        "rejectUnauthorized": "Noraidīt sertifikātu, kas neatbilst pārbaudei",
+        "rejectUnauthorizedHelp": "Atstājiet ieslēgtu, ja vien jūsu pasta serveris neizmanto pašparakstītu sertifikātu, kuram uzticaties.",
+        "markRead": "Atzīmēt saglabāto pastu kā lasītu",
+        "markReadHelp": "Kā lasīts tiek atzīmēts tikai saglabātais vai apzināti izlaistais pasts, lai tā pati atbilde netiktu pārbaudīta vēlreiz pasta lietotnē.",
+        "ignoreFrom": "Ignorēt pastu no",
+        "ignoreFromHelp": "Jūsu pašu darbnīcas adreses, atdalītas ar komatiem, kuru ziņojumi nedrīkst kļūt par klientu sarunām."
       }
     },
     "resend": {
@@ -1274,6 +1296,9 @@
     },
     "einvoice": {
       "status": "E-rēķina piegādes statuss"
+    },
+    "inbound": {
+      "poll": "Pārbaudīt pastkasti, vai nav atbilžu"
     }
   },
   "backupAlerts": {

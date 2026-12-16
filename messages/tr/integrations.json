@@ -58,7 +58,8 @@
       "receive": "Gelen yanıtlar"
     },
     "email": {
-      "send": "Giden e-posta"
+      "send": "Giden e-posta",
+      "receive": "Gelen yanıtlar"
     },
     "vehicle": {
       "lookup": "Plaka ve VIN sorgulama",
@@ -479,6 +480,27 @@
         "secure": "Baştan itibaren TLS ile bağlan",
         "requireTls": "Sunucunun TLS'ye yükseltmesini zorunlu kıl",
         "rejectUnauthorized": "Doğrulanamayan sertifikayı reddet"
+      }
+    },
+    "imap": {
+      "description": "Kendi posta sunucunuzda, örneğin Stalwart'ta bir posta kutusunu izleyin ve müşteri yanıtlarını Mesajlar gelen kutusuna kaydedin. Yalnızca bağlantı kurulduktan sonra gelen postalar kaydedilir.",
+      "fields": {
+        "host": "Sunucu",
+        "port": "Port",
+        "user": "Kullanıcı adı",
+        "pass": "Şifre"
+      },
+      "settings": {
+        "mailbox": "Posta kutusu",
+        "mailboxHelp": "İzlenecek posta kutusu klasörü, genellikle INBOX. Buraya gelen postalar birkaç dakikada bir denetlenir.",
+        "secure": "Baştan itibaren TLS ile bağlan",
+        "secureHelp": "993 portu için açık. 143 portunda TLS'ye yükselten bir sunucu için kapatın.",
+        "rejectUnauthorized": "Doğrulanamayan sertifikayı reddet",
+        "rejectUnauthorizedHelp": "Posta sunucunuz güvendiğiniz kendinden imzalı bir sertifika kullanmıyorsa açık bırakın.",
+        "markRead": "Kaydedilen postaları okundu olarak işaretle",
+        "markReadHelp": "Yalnızca kaydedilen veya bilerek atlanan postalar okundu işaretlenir; böylece aynı yanıt posta uygulamasında yeniden denetlenmez.",
+        "ignoreFrom": "Şu adresten gelen postaları yoksay",
+        "ignoreFromHelp": "Kendi atölyenizin adresleri, virgülle ayrılmış; bu adreslerden gelen mesajlar müşteri konuşmalarına dönüşmemelidir."
       }
     },
     "resend": {
@@ -1274,6 +1296,9 @@
     },
     "einvoice": {
       "status": "E-fatura teslim durumu"
+    },
+    "inbound": {
+      "poll": "Posta kutusunu yanıtlar için denetle"
     }
   },
   "backupAlerts": {

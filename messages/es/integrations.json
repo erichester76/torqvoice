@@ -58,7 +58,8 @@
       "receive": "Recepción de respuestas"
     },
     "email": {
-      "send": "Envío de correos"
+      "send": "Envío de correos",
+      "receive": "Recepción de respuestas"
     },
     "vehicle": {
       "lookup": "Consulta por matrícula y VIN",
@@ -479,6 +480,27 @@
         "secure": "Conectar por TLS desde el inicio",
         "requireTls": "Exigir que el servidor pase a TLS",
         "rejectUnauthorized": "Rechazar un certificado que no sea válido"
+      }
+    },
+    "imap": {
+      "description": "Vigila un buzón en tu propio servidor de correo, como Stalwart, y archiva las respuestas de clientes en la bandeja de entrada de Mensajes. Solo se archiva el correo que llega después de crear la conexión.",
+      "fields": {
+        "host": "Servidor",
+        "port": "Puerto",
+        "user": "Nombre de usuario",
+        "pass": "Contraseña"
+      },
+      "settings": {
+        "mailbox": "Buzón",
+        "mailboxHelp": "La carpeta del buzón que se vigila, normalmente INBOX. El correo que llega se comprueba cada par de minutos.",
+        "secure": "Conectar por TLS desde el inicio",
+        "secureHelp": "Activado para el puerto 993. Desactívalo para un servidor que actualiza a TLS en el puerto 143.",
+        "rejectUnauthorized": "Rechazar un certificado que no sea válido",
+        "rejectUnauthorizedHelp": "Déjalo activado salvo que tu servidor de correo use un certificado autofirmado en el que confíes.",
+        "markRead": "Marcar el correo archivado como leído",
+        "markReadHelp": "Solo se marca como leído el correo archivado u omitido deliberadamente, para no revisar la misma respuesta otra vez en la aplicación de correo.",
+        "ignoreFrom": "Ignorar correo de",
+        "ignoreFromHelp": "Direcciones de tu propio taller, separadas por comas, cuyos mensajes no deben convertirse en hilos de clientes."
       }
     },
     "resend": {
@@ -1274,6 +1296,9 @@
     },
     "einvoice": {
       "status": "Estado de entrega de facturas electrónicas"
+    },
+    "inbound": {
+      "poll": "Comprobar el buzón en busca de respuestas"
     }
   },
   "backupAlerts": {

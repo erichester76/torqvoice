@@ -58,7 +58,8 @@
       "receive": "Recebimento de respostas"
     },
     "email": {
-      "send": "Envio de e-mail"
+      "send": "Envio de e-mail",
+      "receive": "Recebimento de respostas"
     },
     "vehicle": {
       "lookup": "Consulta por placa e VIN",
@@ -479,6 +480,27 @@
         "secure": "Conectar via TLS desde o início",
         "requireTls": "Exigir que o servidor passe para TLS",
         "rejectUnauthorized": "Recusar um certificado que não seja válido"
+      }
+    },
+    "imap": {
+      "description": "Acompanhe uma caixa de correio no seu próprio servidor de e-mail, como Stalwart, e arquive as respostas dos clientes na entrada Mensagens. Só o correio que chega depois de fazer a conexão é arquivado.",
+      "fields": {
+        "host": "Servidor",
+        "port": "Porta",
+        "user": "Nome de usuário",
+        "pass": "Senha"
+      },
+      "settings": {
+        "mailbox": "Caixa de correio",
+        "mailboxHelp": "A pasta da caixa de correio a acompanhar, normalmente INBOX. O correio que chega é verificado a cada dois minutos.",
+        "secure": "Conectar via TLS desde o início",
+        "secureHelp": "Ativado para a porta 993. Desative para um servidor que atualiza para TLS na porta 143.",
+        "rejectUnauthorized": "Recusar um certificado que não seja válido",
+        "rejectUnauthorizedHelp": "Deixe ativado a menos que seu servidor de e-mail use um certificado autoassinado em que você confia.",
+        "markRead": "Marcar correio arquivado como lido",
+        "markReadHelp": "Só o correio arquivado ou ignorado de propósito é marcado como lido, para que a mesma resposta não seja verificada novamente no aplicativo de e-mail.",
+        "ignoreFrom": "Ignorar correio de",
+        "ignoreFromHelp": "Endereços da sua própria oficina, separados por vírgulas, cujas mensagens não devem virar conversas de clientes."
       }
     },
     "resend": {
@@ -1274,6 +1296,9 @@
     },
     "einvoice": {
       "status": "Status de entrega das faturas eletrônicas"
+    },
+    "inbound": {
+      "poll": "Verificar a caixa de correio em busca de respostas"
     }
   },
   "backupAlerts": {

@@ -58,7 +58,8 @@
       "receive": "Receção de respostas"
     },
     "email": {
-      "send": "Envio de e-mail"
+      "send": "Envio de e-mail",
+      "receive": "Receção de respostas"
     },
     "vehicle": {
       "lookup": "Consulta por matrícula e VIN",
@@ -479,6 +480,27 @@
         "secure": "Ligar por TLS desde o início",
         "requireTls": "Exigir que o servidor passe para TLS",
         "rejectUnauthorized": "Rejeitar um certificado que não seja válido"
+      }
+    },
+    "imap": {
+      "description": "Acompanhe uma caixa de correio no seu próprio servidor de email, como Stalwart, e arquive as respostas dos clientes na caixa de entrada de Mensagens. Só é arquivado o correio que chega depois de criar a ligação.",
+      "fields": {
+        "host": "Servidor",
+        "port": "Porta",
+        "user": "Nome de utilizador",
+        "pass": "Palavra-passe"
+      },
+      "settings": {
+        "mailbox": "Caixa de correio",
+        "mailboxHelp": "A pasta da caixa de correio a acompanhar, normalmente INBOX. O correio que chega é verificado a cada dois minutos.",
+        "secure": "Ligar por TLS desde o início",
+        "secureHelp": "Ativado para a porta 993. Desative para um servidor que faz upgrade para TLS na porta 143.",
+        "rejectUnauthorized": "Rejeitar um certificado que não seja válido",
+        "rejectUnauthorizedHelp": "Deixe ativado a menos que o seu servidor de correio use um certificado autoassinado em que confia.",
+        "markRead": "Marcar correio arquivado como lido",
+        "markReadHelp": "Só o correio arquivado ou ignorado de propósito é marcado como lido, para que a mesma resposta não seja verificada novamente na aplicação de correio.",
+        "ignoreFrom": "Ignorar correio de",
+        "ignoreFromHelp": "Endereços da sua própria oficina, separados por vírgulas, cujas mensagens não devem tornar-se conversas de clientes."
       }
     },
     "resend": {
@@ -1274,6 +1296,9 @@
     },
     "einvoice": {
       "status": "Estado de entrega das faturas eletrónicas"
+    },
+    "inbound": {
+      "poll": "Verificar a caixa de correio à procura de respostas"
     }
   },
   "backupAlerts": {

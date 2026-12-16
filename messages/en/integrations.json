@@ -58,7 +58,8 @@
       "receive": "Replies back in"
     },
     "email": {
-      "send": "Email out"
+      "send": "Email out",
+      "receive": "Replies back in"
     },
     "vehicle": {
       "lookup": "Plate and VIN lookup",
@@ -479,6 +480,27 @@
         "secure": "Connect over TLS from the start",
         "requireTls": "Require the server to upgrade to TLS",
         "rejectUnauthorized": "Reject a certificate that does not check out"
+      }
+    },
+    "imap": {
+      "description": "Watch a mailbox on your own mail server, such as Stalwart, and file customer replies in the Messages inbox. Only mail arriving after the connection is made is filed.",
+      "fields": {
+        "host": "IMAP server",
+        "port": "Port",
+        "user": "Username",
+        "pass": "Password"
+      },
+      "settings": {
+        "mailbox": "Mailbox",
+        "mailboxHelp": "The mailbox folder to watch, usually INBOX. Mail arriving there is checked every couple of minutes.",
+        "secure": "Connect over TLS from the start",
+        "secureHelp": "On for port 993. Turn it off for a server that upgrades to TLS on port 143.",
+        "rejectUnauthorized": "Reject a certificate that does not check out",
+        "rejectUnauthorizedHelp": "Leave on unless your mail server uses a self-signed certificate you trust.",
+        "markRead": "Mark filed mail as read",
+        "markReadHelp": "Only mail that was filed or deliberately skipped is marked read, so the same reply is not checked again in the mail app.",
+        "ignoreFrom": "Ignore mail from",
+        "ignoreFromHelp": "Addresses of your own workshop, separated by commas, whose messages should not become customer threads."
       }
     },
     "resend": {
@@ -1274,6 +1296,9 @@
     },
     "einvoice": {
       "status": "E-invoice delivery status"
+    },
+    "inbound": {
+      "poll": "Check the mailbox for replies"
     }
   },
   "backupAlerts": {

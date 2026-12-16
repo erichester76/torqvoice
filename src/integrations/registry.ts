@@ -32,6 +32,7 @@ import { manifest as xero } from './xero/manifest'
 import { manifest as zohoBooks } from './zoho-books/manifest'
 import { manifest as rdw } from './rdw/manifest'
 import { manifest as regcheck } from './regcheck/manifest'
+import { manifest as imap } from './imap/manifest'
 import { manifest as resend } from './resend/manifest'
 import { manifest as s3 } from './s3/manifest'
 import { manifest as sendgrid } from './sendgrid/manifest'
@@ -77,6 +78,7 @@ const ALL_ENTRIES: readonly RegistryEntry[] = [
   { manifest: whatsappTwilio, load: () => import('./whatsapp-twilio/server') },
   { manifest: telegram, load: () => import('./telegram/server') },
   { manifest: smtp, load: () => import('./smtp/server') },
+  { manifest: imap, load: () => import('./imap/server') },
   { manifest: resend, load: () => import('./resend/server') },
   { manifest: postmark, load: () => import('./postmark/server') },
   { manifest: mailgun, load: () => import('./mailgun/server') },

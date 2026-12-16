@@ -58,7 +58,8 @@
       "receive": "Antworten empfangen"
     },
     "email": {
-      "send": "E-Mails versenden"
+      "send": "E-Mails versenden",
+      "receive": "Antworten empfangen"
     },
     "vehicle": {
       "lookup": "Kennzeichen- und FIN-Abfrage",
@@ -479,6 +480,27 @@
         "secure": "Von Anfang an über TLS verbinden",
         "requireTls": "Vom Server den Wechsel zu TLS verlangen",
         "rejectUnauthorized": "Zertifikate ablehnen, die die Prüfung nicht bestehen"
+      }
+    },
+    "imap": {
+      "description": "Überwachen Sie ein Postfach auf Ihrem eigenen Mailserver, zum Beispiel Stalwart, und legen Sie Kundenantworten im Nachrichten-Posteingang ab. Nur E-Mails, die nach dem Verbinden eingehen, werden abgelegt.",
+      "fields": {
+        "host": "Server",
+        "port": "Port",
+        "user": "Benutzername",
+        "pass": "Passwort"
+      },
+      "settings": {
+        "mailbox": "Postfach",
+        "mailboxHelp": "Der zu überwachende Postfachordner, normalerweise INBOX. Eingehende E-Mails werden alle paar Minuten geprüft.",
+        "secure": "Von Anfang an über TLS verbinden",
+        "secureHelp": "Ein für Port 993. Ausschalten für einen Server, der auf Port 143 auf TLS aktualisiert.",
+        "rejectUnauthorized": "Zertifikate ablehnen, die die Prüfung nicht bestehen",
+        "rejectUnauthorizedHelp": "Eingeschaltet lassen, es sei denn, Ihr Mailserver nutzt ein selbstsigniertes Zertifikat, dem Sie vertrauen.",
+        "markRead": "Abgelegte E-Mails als gelesen markieren",
+        "markReadHelp": "Nur abgelegte oder absichtlich übersprungene E-Mails werden als gelesen markiert, damit dieselbe Antwort nicht erneut in der Mail-App geprüft wird.",
+        "ignoreFrom": "E-Mails ignorieren von",
+        "ignoreFromHelp": "Adressen Ihrer eigenen Werkstatt, durch Kommas getrennt, deren Nachrichten keine Kunden-Threads werden sollen."
       }
     },
     "resend": {
@@ -1274,6 +1296,9 @@
     },
     "einvoice": {
       "status": "Zustellstatus der E-Rechnungen"
+    },
+    "inbound": {
+      "poll": "Postfach auf Antworten prüfen"
     }
   },
   "backupAlerts": {
