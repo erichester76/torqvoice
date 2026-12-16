@@ -48,7 +48,12 @@
     "deleteError": "Mesaj silinemedi",
     "sendError": "SMS gönderilemedi",
     "sendMessage": "Mesaj gönder",
-    "sharedNumber": "Paylaşılan bir Torqvoice numarasından gönderildi, günde en fazla {limit} SMS. Uzun bir SMS birden fazla sayılır. Bu numaraya gelen yanıtlar size ulaşmaz. Çift yönlü mesajlaşma için Ayarlar'dan kendi SMS sağlayıcınızı bağlayın."
+    "sharedNumber": "Paylaşılan bir Torqvoice numarasından gönderildi, günde en fazla {limit} SMS. Uzun bir SMS birden fazla sayılır. Bu numaraya gelen yanıtlar size ulaşmaz. Çift yönlü mesajlaşma için Ayarlar'dan kendi SMS sağlayıcınızı bağlayın.",
+    "messengerWindowOpen": "Messenger'da {time} boyunca yanıt verebilirsiniz",
+    "messengerWindowClosed": "24 saatlik Messenger yanıt penceresi kapandı. Yanıt verebilmek için müşterinin size yeniden mesaj göndermesi gerekiyor.",
+    "messengerWindowNoInbound": "Bu müşteriden henüz bir Messenger mesajı almadınız. Yanıt verebilmek için müşterinin size mesaj göndermesi gerekiyor.",
+    "messengerSendSmsInstead": "Bunun yerine müşteriye SMS gönderebilirsiniz.",
+    "messengerLockedPlaceholder": "Müşterinin Messenger'da size mesaj göndermesi bekleniyor"
   },
   "sendDialog": {
     "send": "{label} gönder",

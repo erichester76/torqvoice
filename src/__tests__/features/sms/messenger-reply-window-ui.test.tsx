@@ -29,9 +29,7 @@ import { SmsConversation } from '@/features/sms/Components/SmsConversation'
 
 const NOW = new Date('2026-12-16T12:00:00.000Z')
 
-function renderMessenger(
-  props: Partial<React.ComponentProps<typeof SmsConversation>> = {}
-) {
+function renderMessenger(props: Partial<React.ComponentProps<typeof SmsConversation>> = {}) {
   return render(
     <ConfirmProvider>
       <SmsConversation
@@ -88,9 +86,7 @@ describe('Messenger reply window in the conversation', () => {
       vi.advanceTimersByTime(60_000)
     })
     expect(screen.queryByText(/You can reply on Messenger/)).not.toBeInTheDocument()
-    expect(
-      screen.getByText(/The 24-hour Messenger reply window has closed/)
-    ).toBeInTheDocument()
+    expect(screen.getByText(/The 24-hour Messenger reply window has closed/)).toBeInTheDocument()
     expect(screen.getByText(/You can send them an SMS instead/)).toBeInTheDocument()
     expect(
       screen.getByPlaceholderText('Waiting for the customer to message you on Messenger')

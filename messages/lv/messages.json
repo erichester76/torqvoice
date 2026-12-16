@@ -48,7 +48,12 @@
     "deleteError": "Ziņu nevarēja dzēst",
     "sendError": "SMS nevarēja nosūtīt",
     "sendMessage": "Sūtīt ziņu",
-    "sharedNumber": "Sūtīts no kopīga Torqvoice numura, līdz {limit} ziņām dienā. Garš teksts tiek skaitīts kā vairāk nekā viena ziņa. Atbildes uz to jums nesasniegs. Divvirzienu sarakstei savienojiet savu SMS pakalpojumu sniedzēju iestatījumos."
+    "sharedNumber": "Sūtīts no kopīga Torqvoice numura, līdz {limit} ziņām dienā. Garš teksts tiek skaitīts kā vairāk nekā viena ziņa. Atbildes uz to jums nesasniegs. Divvirzienu sarakstei savienojiet savu SMS pakalpojumu sniedzēju iestatījumos.",
+    "messengerWindowOpen": "Varat atbildēt Messenger {time}",
+    "messengerWindowClosed": "24 stundu Messenger atbildes logs ir slēgts. Klientam jums jāraksta vēlreiz, pirms varat atbildēt.",
+    "messengerWindowNoInbound": "Jūs vēl neesat saņēmis Messenger ziņu no šī klienta. Viņam jums jāraksta, pirms varat atbildēt.",
+    "messengerSendSmsInstead": "Tā vietā varat nosūtīt viņam SMS.",
+    "messengerLockedPlaceholder": "Gaida, kad klients jums rakstīs Messenger"
   },
   "sendDialog": {
     "send": "Sūtīt {label}",

@@ -50,7 +50,8 @@
       "requests": "Demandes ({count})",
       "sms": "SMS",
       "telegram": "Telegram",
-      "whatsapp": "WhatsApp"
+      "whatsapp": "WhatsApp",
+      "messenger": "Messenger"
     },
     "vehicleTable": {
       "plate": "Plaque",

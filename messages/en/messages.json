@@ -48,7 +48,12 @@
     "deleteError": "Failed to delete message",
     "sendError": "Failed to send SMS",
     "sendMessage": "Send message",
-    "sharedNumber": "Sent from a shared Torqvoice number, up to {limit} texts a day. A long text counts as more than one. Replies to it will not reach you. Connect your own SMS provider in Settings for two-way texting."
+    "sharedNumber": "Sent from a shared Torqvoice number, up to {limit} texts a day. A long text counts as more than one. Replies to it will not reach you. Connect your own SMS provider in Settings for two-way texting.",
+    "messengerWindowOpen": "You can reply on Messenger for {time}",
+    "messengerWindowClosed": "The 24-hour Messenger reply window has closed. The customer needs to message you again before you can reply.",
+    "messengerWindowNoInbound": "You have not received a Messenger message from this customer yet. They need to message you before you can reply.",
+    "messengerSendSmsInstead": "You can send them an SMS instead.",
+    "messengerLockedPlaceholder": "Waiting for the customer to message you on Messenger"
   },
   "sendDialog": {
     "send": "Send {label}",

@@ -48,7 +48,12 @@
     "deleteError": "Bericht kon niet worden verwijderd",
     "sendError": "SMS kon niet worden verzonden",
     "sendMessage": "Bericht versturen",
-    "sharedNumber": "Verstuurd vanaf een gedeeld Torqvoice-nummer, tot {limit} sms-berichten per dag. Een lang bericht telt als meer dan één. Antwoorden hierop komen niet bij u aan. Koppel uw eigen sms-provider in Instellingen om berichten te versturen en te ontvangen."
+    "sharedNumber": "Verstuurd vanaf een gedeeld Torqvoice-nummer, tot {limit} sms-berichten per dag. Een lang bericht telt als meer dan één. Antwoorden hierop komen niet bij u aan. Koppel uw eigen sms-provider in Instellingen om berichten te versturen en te ontvangen.",
+    "messengerWindowOpen": "U kunt {time} lang antwoorden op Messenger",
+    "messengerWindowClosed": "Het 24-uurs antwoordvenster op Messenger is gesloten. De klant moet u opnieuw berichten voordat u kunt antwoorden.",
+    "messengerWindowNoInbound": "U heeft nog geen Messenger-bericht van deze klant ontvangen. De klant moet u berichten voordat u kunt antwoorden.",
+    "messengerSendSmsInstead": "U kunt de klant in plaats daarvan een sms sturen.",
+    "messengerLockedPlaceholder": "Wachten tot de klant u op Messenger bericht"
   },
   "sendDialog": {
     "send": "{label} verzenden",

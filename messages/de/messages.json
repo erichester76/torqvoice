@@ -48,7 +48,12 @@
     "deleteError": "Nachricht konnte nicht gelöscht werden",
     "sendError": "SMS konnte nicht gesendet werden",
     "sendMessage": "Nachricht senden",
-    "sharedNumber": "Gesendet von einer gemeinsam genutzten Torqvoice-Nummer, bis zu {limit} SMS pro Tag. Eine lange SMS zählt als mehrere. Antworten darauf erreichen Sie nicht. Verbinden Sie in den Einstellungen Ihren eigenen SMS-Anbieter, um SMS in beide Richtungen auszutauschen."
+    "sharedNumber": "Gesendet von einer gemeinsam genutzten Torqvoice-Nummer, bis zu {limit} SMS pro Tag. Eine lange SMS zählt als mehrere. Antworten darauf erreichen Sie nicht. Verbinden Sie in den Einstellungen Ihren eigenen SMS-Anbieter, um SMS in beide Richtungen auszutauschen.",
+    "messengerWindowOpen": "Sie können für {time} auf Messenger antworten",
+    "messengerWindowClosed": "Das 24-Stunden-Antwortfenster auf Messenger ist geschlossen. Der Kunde muss Ihnen erneut schreiben, bevor Sie antworten können.",
+    "messengerWindowNoInbound": "Sie haben noch keine Messenger-Nachricht von diesem Kunden erhalten. Er muss Ihnen schreiben, bevor Sie antworten können.",
+    "messengerSendSmsInstead": "Sie können ihm stattdessen eine SMS senden.",
+    "messengerLockedPlaceholder": "Warten auf eine Nachricht des Kunden auf Messenger"
   },
   "sendDialog": {
     "send": "{label} senden",

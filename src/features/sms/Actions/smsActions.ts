@@ -5,6 +5,7 @@ import { assertRequiredMetersRead } from '@/features/meters/Lib/requiredMeters.s
 import { db } from '@/lib/db'
 import { withAuth } from '@/lib/with-auth'
 import { messengerAddress, messengerMessageFilter } from '@/lib/messenger-address'
+import { messengerReplyWindow } from '@/lib/messenger-window'
 import { getPlatformSmsAllowance, normalizeOrgPhone } from '@/lib/sms'
 import { requireFeature } from '@/lib/features'
 import { PermissionAction, PermissionSubject } from '@/lib/permissions'
@@ -102,6 +103,31 @@ export async function sendMessengerToCustomer(input: { customerId: string; body:
       if (!customer) throw new Error('Customer not found')
       const to = messengerAddress(customer.messengerPsid)
       if (!to) throw new Error('Customer has no Messenger id')
+
+      // Meta allows a standard reply only for 24 hours after the customer's
+      // last message. Refuse before Twilio is called so the thread is not
+      // left with a failed row for a reply that was never allowed.
+      const lastInbound = await db.smsMessage.findFirst({
+        where: {
+          organizationId,
+          customerId: customer.id,
+          direction: 'inbound',
+          ...messengerMessageFilter(true),
+        },
+        orderBy: { createdAt: 'desc' },
+        select: { createdAt: true },
+      })
+      const window = messengerReplyWindow(lastInbound?.createdAt ?? null)
+      if (!window.open) {
+        if (window.reason === 'none') {
+          throw new Error(
+            "The customer has not written on Messenger yet. Messenger replies are only allowed within 24 hours of the customer's last message."
+          )
+        }
+        throw new Error(
+          "Messenger replies are only allowed within 24 hours of the customer's last message. The customer needs to message you again before you can reply."
+        )
+      }
 
       const sent = await deliverSms(organizationId, {
         to,
@@ -231,30 +257,41 @@ export async function getMessengerConversation(
 ) {
   return withAuth(
     async ({ organizationId }) => {
-      const customer = await db.customer.findFirst({
-        where: { id: customerId, organizationId },
-        select: { name: true, messengerPsid: true },
-      })
-
-      const messages = await db.smsMessage.findMany({
-        where: {
-          organizationId,
-          customerId,
-          ...messengerMessageFilter(true),
-        },
-        orderBy: { createdAt: 'desc' },
-        take: limit + 1,
-        ...(cursor ? { cursor: { id: cursor }, skip: 1 } : {}),
-        select: {
-          id: true,
-          direction: true,
-          body: true,
-          status: true,
-          createdAt: true,
-          fromNumber: true,
-          toNumber: true,
-        },
-      })
+      const [customer, messages, lastInbound] = await Promise.all([
+        db.customer.findFirst({
+          where: { id: customerId, organizationId },
+          select: { name: true, messengerPsid: true, phone: true },
+        }),
+        db.smsMessage.findMany({
+          where: {
+            organizationId,
+            customerId,
+            ...messengerMessageFilter(true),
+          },
+          orderBy: { createdAt: 'desc' },
+          take: limit + 1,
+          ...(cursor ? { cursor: { id: cursor }, skip: 1 } : {}),
+          select: {
+            id: true,
+            direction: true,
+            body: true,
+            status: true,
+            createdAt: true,
+            fromNumber: true,
+            toNumber: true,
+          },
+        }),
+        db.smsMessage.findFirst({
+          where: {
+            organizationId,
+            customerId,
+            direction: 'inbound',
+            ...messengerMessageFilter(true),
+          },
+          orderBy: { createdAt: 'desc' },
+          select: { createdAt: true },
+        }),
+      ])
 
       const hasMore = messages.length > limit
       const items = hasMore ? messages.slice(0, limit) : messages
@@ -263,7 +300,9 @@ export async function getMessengerConversation(
         messages: items.reverse(),
         nextCursor: hasMore ? items[items.length - 1]?.id : null,
         customerName: customer?.name ?? '',
+        customerPhone: customer?.phone ?? null,
         messengerPsid: customer?.messengerPsid ?? null,
+        lastInboundAt: lastInbound?.createdAt ?? null,
       }
     },
     {

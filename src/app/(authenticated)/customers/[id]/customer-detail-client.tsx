@@ -53,6 +53,7 @@ import {
   MapPin,
   MessageCircle,
   MessageSquare,
+  MessagesSquare,
   Pencil,
   Phone,
   Plus,
@@ -193,6 +194,10 @@ export function CustomerDetailClient({
   smsMessages = [],
   smsNextCursor = null,
   platformSmsPerDay = null,
+  messengerEnabled = false,
+  messengerMessages = [],
+  messengerNextCursor = null,
+  messengerLastInboundAt = null,
   telegramEnabled = false,
   whatsappEnabled = false,
   telegramBotUsername = null,
@@ -211,6 +216,10 @@ export function CustomerDetailClient({
   smsMessages?: SmsMessage[]
   smsNextCursor?: string | null
   platformSmsPerDay?: number | null
+  messengerEnabled?: boolean
+  messengerMessages?: SmsMessage[]
+  messengerNextCursor?: string | null
+  messengerLastInboundAt?: string | Date | null
   telegramEnabled?: boolean
   whatsappEnabled?: boolean
   telegramBotUsername?: string | null
@@ -251,6 +260,10 @@ export function CustomerDetailClient({
   const [showVehicleForm, setShowVehicleForm] = useState(false)
   const tableNav = useTableKeyboardNav()
 
+  const showMessengerTab =
+    (messengerEnabled || smsEnabled) &&
+    (Boolean(customer.messengerPsid) || messengerMessages.length > 0)
+
   const tabParam = searchParams.get('tab')
   const activeTab =
     tabParam === 'sms' && smsEnabled
@@ -259,15 +272,17 @@ export function CustomerDetailClient({
         ? 'whatsapp'
         : tabParam === 'telegram' && telegramEnabled
           ? 'telegram'
-          : tabParam === 'messages' && smsEnabled
-            ? 'sms'
-            : tabParam === 'requests'
-              ? 'requests'
-              : tabParam === 'invoices' && canReadInvoices
-                ? 'invoices'
-                : tabParam === 'quotes' && canReadQuotes
-                  ? 'quotes'
-                  : 'vehicles'
+          : tabParam === 'messenger' && showMessengerTab
+            ? 'messenger'
+            : tabParam === 'messages' && smsEnabled
+              ? 'sms'
+              : tabParam === 'requests'
+                ? 'requests'
+                : tabParam === 'invoices' && canReadInvoices
+                  ? 'invoices'
+                  : tabParam === 'quotes' && canReadQuotes
+                    ? 'quotes'
+                    : 'vehicles'
 
   const replaceParams = useCallback(
     (updates: Record<string, string | undefined>) => {
@@ -286,7 +301,15 @@ export function CustomerDetailClient({
   )
 
   const setActiveTab = (
-    tab: 'vehicles' | 'invoices' | 'quotes' | 'sms' | 'whatsapp' | 'telegram' | 'requests'
+    tab:
+      | 'vehicles'
+      | 'invoices'
+      | 'quotes'
+      | 'sms'
+      | 'whatsapp'
+      | 'telegram'
+      | 'messenger'
+      | 'requests'
   ) => {
     // The sort carries over between invoices and quotes — the columns are the
     // same — but a search term typed against one list would silently hide rows
@@ -604,6 +627,21 @@ export function CustomerDetailClient({
               {t('tabs.telegram')}
             </button>
           )}
+          {showMessengerTab && (
+            <button
+              type="button"
+              onClick={() => setActiveTab('messenger')}
+              className={cn(
+                'flex items-center gap-2 px-4 py-2.5 text-sm font-medium border-b-2 -mb-px transition-colors',
+                activeTab === 'messenger'
+                  ? 'border-primary text-primary'
+                  : 'border-transparent text-muted-foreground hover:text-foreground'
+              )}
+            >
+              <MessagesSquare className="h-4 w-4" />
+              {t('tabs.messenger')}
+            </button>
+          )}
           {(customer.serviceRequests?.length ?? 0) > 0 && (
             <button
               type="button"
@@ -799,6 +837,22 @@ export function CustomerDetailClient({
                 telegramChatId={telegramChatId}
                 initialMessages={telegramMessages}
                 initialNextCursor={telegramNextCursor}
+              />
+            </CardContent>
+          </Card>
+        )}
+
+        {activeTab === 'messenger' && showMessengerTab && (
+          <Card>
+            <CardContent className="p-0">
+              <SmsConversation
+                customerId={customer.id}
+                customerName={customer.name}
+                customerPhone={customer.phone}
+                initialMessages={messengerMessages}
+                initialNextCursor={messengerNextCursor}
+                initialLastInboundAt={messengerLastInboundAt}
+                transport="messenger"
               />
             </CardContent>
           </Card>

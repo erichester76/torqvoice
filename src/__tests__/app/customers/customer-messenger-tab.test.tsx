@@ -100,11 +100,7 @@ describe('customer page Messenger tab', () => {
 
   it('shows the tab when the customer has existing Messenger messages', () => {
     render(
-      <CustomerDetailClient
-        customer={customer()}
-        messengerEnabled
-        messengerMessages={[MESSAGE]}
-      />
+      <CustomerDetailClient customer={customer()} messengerEnabled messengerMessages={[MESSAGE]} />
     )
 
     expect(screen.getByRole('button', { name: 'Messenger' })).toBeInTheDocument()

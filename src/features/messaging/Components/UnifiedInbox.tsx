@@ -106,7 +106,9 @@ const INITIABLE: MessagingChannel[] = ['sms', 'whatsapp', 'email']
  * phone number the action never sent, so an SMS thread claimed the customer
  * had no number at all.
  */
-type SmsConversationData = NonNullable<Awaited<ReturnType<typeof getConversation>>['data']>
+type SmsConversationData = NonNullable<Awaited<ReturnType<typeof getConversation>>['data']> & {
+  lastInboundAt?: string | Date | null
+}
 type TelegramConversationData = NonNullable<
   Awaited<ReturnType<typeof getTelegramConversation>>['data']
 >
@@ -334,8 +336,9 @@ export function UnifiedInbox({
                 messages: result.data.messages,
                 nextCursor: result.data.nextCursor,
                 customerName: result.data.customerName,
-                customerPhone: null,
+                customerPhone: result.data.customerPhone,
                 platformSmsPerDay: null,
+                lastInboundAt: result.data.lastInboundAt,
               })
             }
           } else {
@@ -755,6 +758,9 @@ export function UnifiedInbox({
                 initialNextCursor={smsData.nextCursor}
                 platformSmsPerDay={smsData.platformSmsPerDay}
                 transport={selected.channel === 'messenger' ? 'messenger' : 'sms'}
+                initialLastInboundAt={
+                  selected.channel === 'messenger' ? (smsData.lastInboundAt ?? null) : null
+                }
                 className="h-auto min-h-0 flex-1"
               />
             ) : (selected.channel === 'sms' || selected.channel === 'messenger') &&

@@ -6,7 +6,7 @@ import {
 } from '@/features/customers/Actions/customerActions'
 import { getDisplaySettings } from '@/features/settings/Actions/settingsActions'
 import { SETTING_KEYS } from '@/features/settings/Schema/settingsSchema'
-import { getConversation } from '@/features/sms/Actions/smsActions'
+import { getConversation, getMessengerConversation } from '@/features/sms/Actions/smsActions'
 import { getTelegramConversation } from '@/features/telegram/Actions/telegramActions'
 import { getLayoutData } from '@/lib/get-layout-data'
 import { getFeatures } from '@/lib/features'
@@ -61,6 +61,17 @@ export default async function CustomerDetailPage({ params }: { params: Promise<{
   }[] = []
   let smsNextCursor: string | null = null
   let platformSmsPerDay: number | null = null
+  let messengerMessages: {
+    id: string
+    direction: string
+    body: string
+    status: string
+    createdAt: string | Date
+    fromNumber: string
+    toNumber: string
+  }[] = []
+  let messengerNextCursor: string | null = null
+  let messengerLastInboundAt: string | Date | null = null
   let telegramMessages: {
     id: string
     direction: string
@@ -97,6 +108,15 @@ export default async function CustomerDetailPage({ params }: { params: Promise<{
       }
     }
 
+    if (smsEnabled) {
+      const messengerResult = await getMessengerConversation(id)
+      if (messengerResult.success && messengerResult.data) {
+        messengerMessages = messengerResult.data.messages
+        messengerNextCursor = messengerResult.data.nextCursor
+        messengerLastInboundAt = messengerResult.data.lastInboundAt
+      }
+    }
+
     if (telegramEnabled) {
       telegramBotUsername = await getOrgTelegramBotUsername(layoutData.organizationId)
       const tgResult = await getTelegramConversation(id)
@@ -128,6 +148,10 @@ export default async function CustomerDetailPage({ params }: { params: Promise<{
           smsMessages={smsMessages}
           smsNextCursor={smsNextCursor}
           platformSmsPerDay={platformSmsPerDay}
+          messengerEnabled={smsEnabled}
+          messengerMessages={messengerMessages}
+          messengerNextCursor={messengerNextCursor}
+          messengerLastInboundAt={messengerLastInboundAt}
           telegramEnabled={telegramEnabled}
           whatsappEnabled={whatsappEnabled}
           telegramBotUsername={telegramBotUsername}
