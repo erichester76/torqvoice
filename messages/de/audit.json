@@ -236,7 +236,8 @@
     "platform_deleteUser": "Benutzer gelöscht",
     "platform_grantSuperAdmin": "Super-Admin erteilt",
     "platform_revokeSuperAdmin": "Super-Admin entzogen",
-    "service_cancel": "Rechnung storniert"
+    "service_cancel": "Rechnung storniert",
+    "customer_attachSender": "Absender zu Kunde hinzugefügt"
   },
   "summary": {
     "auth_twoFactorEnabled": "Zwei-Faktor-Anmeldung aktiviert",
@@ -434,6 +435,7 @@
     "service_cancel": "Rechnung {ref} storniert",
     "service_cancelRefund": "Rechnung {ref} storniert und eine Erstattung von {amount} erfasst",
     "einvoice_send": "Rechnung als E-Rechnung gesendet",
-    "einvoice_resend": "E-Rechnung erneut gesendet"
+    "einvoice_resend": "E-Rechnung erneut gesendet",
+    "customer_attachSender": "Hat {from} zu Kunde {name} hinzugefügt"
   }
 }

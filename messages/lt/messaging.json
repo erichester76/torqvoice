@@ -30,7 +30,20 @@
     "unread": "{count} neperskaityta",
     "markUnread": "Pažymėti kaip neskaitytą",
     "nothingToMarkUnread": "Klientas šiame pokalbyje dar nieko nerašė.",
-    "markUnreadFailed": "Nepavyko pažymėti pokalbio kaip neskaityto."
+    "markUnreadFailed": "Nepavyko pažymėti pokalbio kaip neskaityto.",
+    "addToExistingCustomer": "Pridėti prie esamo kliento",
+    "attach": {
+      "title": "Pridėti prie esamo kliento",
+      "descriptionSms": "Pasirinkite klientą, kuriam priklauso šis telefono numeris. Ankstesnės žinutės bus perkeltos šiam klientui.",
+      "descriptionMessenger": "Pasirinkite klientą, kuriam priklauso šis Messenger ID. Ankstesnės žinutės bus perkeltos šiam klientui.",
+      "searchPlaceholder": "Ieškoti klientų",
+      "noMatches": "Nėra klientų, atitinkančių paiešką.",
+      "noCustomers": "Klientų dar nėra.",
+      "attachFailed": "Nepavyko pridėti siuntėjo prie šio kliento.",
+      "phoneConfirmTitle": "Pakeisti kliento telefono numerį?",
+      "phoneConfirmDescription": "{name} jau turi telefono numerį {existingPhone}. Pakeisti jį į {newPhone}? Ankstesnės žinutės iš {newPhone} bus perkeltos šiam klientui.",
+      "replacePhone": "Pakeisti telefono numerį"
+    }
   },
   "email": {
     "badge": "El. paštas",

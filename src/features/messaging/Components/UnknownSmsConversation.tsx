@@ -2,13 +2,14 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { useTranslations } from 'next-intl'
-import { ChevronUp, Loader2, MessageSquare, UserPlus } from 'lucide-react'
+import { ChevronUp, Loader2, MessageSquare, UserCheck, UserPlus } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 import { useFormatDate } from '@/lib/use-format-date'
 import { CustomerForm } from '@/features/customers/Components/CustomerForm'
 import { isMessengerAddress, unknownSenderDefaults } from '@/lib/messenger-address'
 import { getSmsConversationByNumber } from '@/features/sms/Actions/getSmsConversationByNumber'
+import { AttachSenderDialog } from './AttachSenderDialog'
 import { MessageText } from './MessageText'
 
 type Message = NonNullable<
@@ -44,6 +45,7 @@ export function UnknownSmsConversation({
   const scrollToEnd = useRef(true)
   const [failed, setFailed] = useState(false)
   const [adding, setAdding] = useState(false)
+  const [attaching, setAttaching] = useState(false)
   const bottomRef = useRef<HTMLDivElement | null>(null)
 
   useEffect(() => {
@@ -152,11 +154,24 @@ export function UnknownSmsConversation({
         <p className="text-sm text-muted-foreground">
           {messenger ? t('unknownMessenger') : t('unknownContact')}
         </p>
-        <Button size="sm" className="shrink-0" onClick={() => setAdding(true)}>
-          <UserPlus className="mr-1.5 h-4 w-4" />
-          {t('addAsCustomer')}
-        </Button>
+        <div className="flex shrink-0 flex-wrap gap-2">
+          <Button size="sm" variant="outline" onClick={() => setAttaching(true)}>
+            <UserCheck className="mr-1.5 h-4 w-4" />
+            {t('addToExistingCustomer')}
+          </Button>
+          <Button size="sm" onClick={() => setAdding(true)}>
+            <UserPlus className="mr-1.5 h-4 w-4" />
+            {t('addAsCustomer')}
+          </Button>
+        </div>
       </div>
+
+      <AttachSenderDialog
+        open={attaching}
+        onOpenChange={setAttaching}
+        contact={phone}
+        onAttached={(customer) => onCustomerAdded({ id: customer.id, name: customer.name })}
+      />
 
       <CustomerForm
         open={adding}

@@ -236,7 +236,8 @@
     "platform_deleteUser": "Удалён пользователь",
     "platform_grantSuperAdmin": "Назначен суперадмин",
     "platform_revokeSuperAdmin": "Сняты права суперадмина",
-    "service_cancel": "Счёт аннулирован"
+    "service_cancel": "Счёт аннулирован",
+    "customer_attachSender": "Отправитель добавлен к клиенту"
   },
   "summary": {
     "auth_twoFactorEnabled": "Включён двухфакторный вход",
@@ -434,6 +435,7 @@
     "service_cancel": "Счёт {ref} аннулирован",
     "service_cancelRefund": "Счёт {ref} аннулирован, записан возврат {amount}",
     "einvoice_send": "Счёт отправлен как электронный",
-    "einvoice_resend": "Электронный счёт отправлен повторно"
+    "einvoice_resend": "Электронный счёт отправлен повторно",
+    "customer_attachSender": "Добавил {from} к клиенту {name}"
   }
 }

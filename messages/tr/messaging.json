@@ -30,7 +30,20 @@
     "unread": "{count} okunmamış",
     "markUnread": "Okunmadı olarak işaretle",
     "nothingToMarkUnread": "Müşteri bu konuşmada henüz bir şey yazmadı.",
-    "markUnreadFailed": "Konuşma okunmadı olarak işaretlenemedi."
+    "markUnreadFailed": "Konuşma okunmadı olarak işaretlenemedi.",
+    "addToExistingCustomer": "Mevcut müşteriye ekle",
+    "attach": {
+      "title": "Mevcut müşteriye ekle",
+      "descriptionSms": "Bu telefon numarasının ait olduğu müşteriyi seçin. Önceki mesajlar o müşteriye taşınır.",
+      "descriptionMessenger": "Bu Messenger kimliğinin ait olduğu müşteriyi seçin. Önceki mesajlar o müşteriye taşınır.",
+      "searchPlaceholder": "Müşteri ara",
+      "noMatches": "Aramanızla eşleşen müşteri yok.",
+      "noCustomers": "Henüz müşteri yok.",
+      "attachFailed": "Gönderen bu müşteriye eklenemedi.",
+      "phoneConfirmTitle": "Müşterinin telefon numarası değiştirilsin mi?",
+      "phoneConfirmDescription": "{name} zaten {existingPhone} telefon numarasına sahip. {newPhone} ile değiştirilsin mi? {newPhone} numarasından gelen önceki mesajlar onlara taşınır.",
+      "replacePhone": "Telefon numarasını değiştir"
+    }
   },
   "email": {
     "badge": "E-posta",

@@ -236,7 +236,8 @@
     "platform_deleteUser": "Ištrintas naudotojas",
     "platform_grantSuperAdmin": "Suteiktos vyriausiojo administratoriaus teisės",
     "platform_revokeSuperAdmin": "Atimtos vyriausiojo administratoriaus teisės",
-    "service_cancel": "Atšaukta sąskaita"
+    "service_cancel": "Atšaukta sąskaita",
+    "customer_attachSender": "Siuntėjas pridėtas prie kliento"
   },
   "summary": {
     "auth_twoFactorEnabled": "Įjungtas dviejų veiksnių prisijungimas",
@@ -434,6 +435,7 @@
     "service_cancel": "Atšaukta sąskaita {ref}",
     "service_cancelRefund": "Atšaukta sąskaita {ref} ir užregistruotas {amount} grąžinimas",
     "einvoice_send": "Sąskaita išsiųsta kaip e. sąskaita faktūra",
-    "einvoice_resend": "E. sąskaita faktūra išsiųsta dar kartą"
+    "einvoice_resend": "E. sąskaita faktūra išsiųsta dar kartą",
+    "customer_attachSender": "Pridėjo {from} prie kliento {name}"
   }
 }

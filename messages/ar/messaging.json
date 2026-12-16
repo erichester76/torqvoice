@@ -30,7 +30,20 @@
     "unread": "{count} غير مقروءة",
     "markUnread": "وضع علامة كغير مقروءة",
     "nothingToMarkUnread": "لم يكتب العميل في هذه المحادثة بعد.",
-    "markUnreadFailed": "تعذر وضع علامة غير مقروءة على المحادثة."
+    "markUnreadFailed": "تعذر وضع علامة غير مقروءة على المحادثة.",
+    "addToExistingCustomer": "إضافة إلى عميل موجود",
+    "attach": {
+      "title": "إضافة إلى عميل موجود",
+      "descriptionSms": "اختر العميل الذي يخصه رقم الهاتف هذا. ستُنقل رسائله السابقة إلى ذلك العميل.",
+      "descriptionMessenger": "اختر العميل الذي يخصه معرّف Messenger هذا. ستُنقل رسائله السابقة إلى ذلك العميل.",
+      "searchPlaceholder": "البحث عن العملاء",
+      "noMatches": "لا يوجد عملاء يطابقون بحثك.",
+      "noCustomers": "لا يوجد عملاء بعد.",
+      "attachFailed": "تعذّرت إضافة المرسل إلى ذلك العميل.",
+      "phoneConfirmTitle": "استبدال رقم هاتف العميل؟",
+      "phoneConfirmDescription": "لدى {name} بالفعل رقم الهاتف {existingPhone}. أتريد استبداله بـ {newPhone}؟ ستُنقل رسائله السابقة من {newPhone} إليه.",
+      "replacePhone": "استبدال رقم الهاتف"
+    }
   },
   "email": {
     "badge": "البريد الإلكتروني",

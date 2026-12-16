@@ -30,7 +30,20 @@
     "unread": "{count} ongelezen",
     "markUnread": "Markeren als ongelezen",
     "nothingToMarkUnread": "De klant heeft in dit gesprek nog niets geschreven.",
-    "markUnreadFailed": "Het gesprek kon niet als ongelezen worden gemarkeerd."
+    "markUnreadFailed": "Het gesprek kon niet als ongelezen worden gemarkeerd.",
+    "addToExistingCustomer": "Toevoegen aan bestaande klant",
+    "attach": {
+      "title": "Toevoegen aan bestaande klant",
+      "descriptionSms": "Kies de klant bij wie dit telefoonnummer hoort. Eerdere berichten worden naar die klant verplaatst.",
+      "descriptionMessenger": "Kies de klant bij wie deze Messenger-id hoort. Eerdere berichten worden naar die klant verplaatst.",
+      "searchPlaceholder": "Klanten zoeken",
+      "noMatches": "Geen klanten gevonden.",
+      "noCustomers": "Nog geen klanten.",
+      "attachFailed": "Kon de afzender niet aan die klant toevoegen.",
+      "phoneConfirmTitle": "Telefoonnummer van de klant vervangen?",
+      "phoneConfirmDescription": "{name} heeft al het telefoonnummer {existingPhone}. Vervangen door {newPhone}? Eerdere berichten van {newPhone} worden naar hen verplaatst.",
+      "replacePhone": "Telefoonnummer vervangen"
+    }
   },
   "email": {
     "badge": "E-mail",
