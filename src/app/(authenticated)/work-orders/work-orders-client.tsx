@@ -231,6 +231,7 @@ export function WorkOrdersClient({
   const [notifyVehicle, setNotifyVehicle] = useState<WorkOrder['vehicle']>(null)
   const [notifyMessage, setNotifyMessage] = useState('')
   const [notifyStatus, setNotifyStatus] = useState('')
+  const [notifyInvoiceNumber, setNotifyInvoiceNumber] = useState<string | null>(null)
 
   // The same filters the page's first batch was read with, so every batch
   // after it continues that list.
@@ -337,6 +338,7 @@ export function WorkOrdersClient({
       })
       setNotifyCustomer(notifyTarget)
       setNotifyVehicle(workOrder.vehicle)
+      setNotifyInvoiceNumber(workOrder.invoiceNumber)
       setNotifyMessage(message)
       setNotifyStatus(newStatus)
       setShowNotifyDialog(true)
@@ -874,6 +876,10 @@ export function WorkOrdersClient({
           smsEnabled={smsEnabled}
           emailEnabled={emailEnabled}
           relatedEntityType="work-order"
+          variables={{
+            vehicle: notifyVehicle ? vehicleName(notifyVehicle) || undefined : undefined,
+            invoice_number: notifyInvoiceNumber || undefined,
+          }}
         />
       )}
     </div>

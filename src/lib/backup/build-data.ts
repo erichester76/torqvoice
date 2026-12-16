@@ -129,6 +129,11 @@ const DATASETS: readonly Dataset[] = [
       db.emailTemplate.findMany({ ...page, where: { organizationId } }),
   },
   {
+    key: 'smsTemplates',
+    option: 'settings',
+    read: (organizationId, page) => db.smsTemplate.findMany({ ...page, where: { organizationId } }),
+  },
+  {
     key: 'customers',
     option: 'customers',
     read: (organizationId, page) => db.customer.findMany({ ...page, where: { organizationId } }),
