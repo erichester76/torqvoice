@@ -51,7 +51,8 @@
       "sms": "SMS",
       "telegram": "Telegram",
       "whatsapp": "WhatsApp",
-      "messenger": "Messenger"
+      "messenger": "Messenger",
+      "email": "E-Mail"
     },
     "vehicleTable": {
       "plate": "Kennzeichen",

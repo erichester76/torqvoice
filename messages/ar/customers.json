@@ -51,7 +51,8 @@
       "sms": "رسائل SMS",
       "telegram": "Telegram",
       "whatsapp": "WhatsApp",
-      "messenger": "Messenger"
+      "messenger": "Messenger",
+      "email": "البريد الإلكتروني"
     },
     "vehicleTable": {
       "plate": "لوحة الترخيص",
