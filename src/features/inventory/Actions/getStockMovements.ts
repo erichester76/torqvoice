@@ -53,6 +53,7 @@ export async function getStockMovementsPaginated(params: {
             note: true,
             createdAt: true,
             serviceRecordLabel: true,
+            purchaseOrder: { select: { id: true, poNumber: true } },
             user: { select: { name: true } },
             serviceRecord: {
               select: {
@@ -138,10 +139,8 @@ export async function getInventoryPart(id: string) {
           unit: true,
           unitCost: true,
           sellPrice: true,
-          supplier: true,
-          supplierPhone: true,
-          supplierEmail: true,
-          supplierUrl: true,
+          vendorId: true,
+          vendor: { select: { id: true, name: true, website: true } },
           imageUrl: true,
           location: true,
           tags: true,

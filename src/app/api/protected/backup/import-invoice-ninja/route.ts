@@ -378,7 +378,6 @@ export async function POST(request: NextRequest) {
               unitCost: parseNum(product.price) || parseNum(product.cost),
               quantity: product.in_stock_quantity || 0,
               partNumber: product.custom_value1 || null,
-              supplierUrl: product.custom_value2 || null,
               imageUrl: product.product_image || null,
               userId,
               organizationId,

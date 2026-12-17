@@ -131,7 +131,8 @@
     "viewQuote": "Преглед на офертата",
     "view": "Преглед",
     "noData": "Няма отговори от клиенти.",
-    "dismissAriaLabel": "Отхвърли отговора"
+    "dismissAriaLabel": "Отхвърли отговора",
+    "convertFailed": "Could not convert the quote."
   },
   "recentCompleted": {
     "title": "Наскоро завършени",

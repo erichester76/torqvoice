@@ -50,7 +50,7 @@ export async function inventoryListWhere(
           { partNumber: { contains: word, mode } },
           { barcode: { contains: word, mode } },
           { description: { contains: word, mode } },
-          { supplier: { contains: word, mode } },
+          { vendor: { name: { contains: word, mode } } },
           { location: { contains: word, mode } },
           { id: { in: tagged[i] } },
         ],
@@ -97,16 +97,19 @@ export async function inventoryListWhere(
 }
 
 /** The columns the list sorts by, and what kind of value each holds. */
-const SORTABLE: Record<string, { kind: 'string' | 'number' | 'date'; nullable?: boolean }> = {
-  name: { kind: 'string' },
-  partNumber: { kind: 'string', nullable: true },
-  category: { kind: 'string', nullable: true },
-  quantity: { kind: 'number' },
-  unitCost: { kind: 'number' },
-  sellPrice: { kind: 'number' },
-  supplier: { kind: 'string', nullable: true },
-  location: { kind: 'string', nullable: true },
-  updatedAt: { kind: 'date' },
+const SORTABLE: Record<
+  string,
+  { path: string[]; kind: 'string' | 'number' | 'date'; nullable?: boolean }
+> = {
+  name: { path: ['name'], kind: 'string' },
+  partNumber: { path: ['partNumber'], kind: 'string', nullable: true },
+  category: { path: ['category'], kind: 'string', nullable: true },
+  quantity: { path: ['quantity'], kind: 'number' },
+  unitCost: { path: ['unitCost'], kind: 'number' },
+  sellPrice: { path: ['sellPrice'], kind: 'number' },
+  supplier: { path: ['vendor', 'name'], kind: 'string' },
+  location: { path: ['location'], kind: 'string', nullable: true },
+  updatedAt: { path: ['updatedAt'], kind: 'date' },
 }
 
 /**
@@ -116,10 +119,11 @@ const SORTABLE: Record<string, { kind: 'string' | 'number' | 'date'; nullable?: 
 export function inventoryListSort(sortBy?: string, sortOrder?: 'asc' | 'desc'): KeysetPart[] {
   const dir = sortOrder || 'desc'
   const column = sortBy && Object.hasOwn(SORTABLE, sortBy) ? sortBy : 'updatedAt'
-  const { kind, nullable } = SORTABLE[column]
-  return [keysetColumn([column], dir, kind, { nullable })]
+  const { path, kind, nullable } = SORTABLE[column]
+  return [keysetColumn(path, dir, kind, { nullable })]
 }
 
 export const inventoryListInclude = {
   gallery: { orderBy: { sortOrder: 'asc' } },
+  vendor: { select: { id: true, name: true, website: true } },
 } as const

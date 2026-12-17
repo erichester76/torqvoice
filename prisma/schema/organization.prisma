@@ -52,6 +52,8 @@ model Organization {
   customers                   Customer[]
   quotes                      Quote[]
   inventoryParts              InventoryPart[]
+  vendors                     Vendor[]
+  purchaseOrders              PurchaseOrder[]
   laborPresets                LaborPreset[]
   customFieldDefinitions      CustomFieldDefinition[]
   settings                    AppSetting[]

@@ -163,7 +163,8 @@
     "outOfStock": "Fora de estoque",
     "onBackorder": "Sob encomenda ({count})",
     "nameMissingHint": "Linhas sem nome da peça não são salvas.",
-    "fitsVehicleFirst": "As peças com tags de {vehicle} aparecem primeiro."
+    "fitsVehicleFirst": "As peças com tags de {vehicle} aparecem primeiro.",
+    "addToInventory": "Add to inventory"
   },
   "labor": {
     "title": "Mão de Obra e Serviços",

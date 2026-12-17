@@ -163,7 +163,8 @@
     "outOfStock": "Няма наличност",
     "onBackorder": "В изчакване на доставка ({count})",
     "nameMissingHint": "Редовете без име на резервна част не се запазват.",
-    "fitsVehicleFirst": "Първо се показват резервните части с етикет за {vehicle}."
+    "fitsVehicleFirst": "Първо се показват резервните части с етикет за {vehicle}.",
+    "addToInventory": "Add to inventory"
   },
   "labor": {
     "title": "Труд и услуги",

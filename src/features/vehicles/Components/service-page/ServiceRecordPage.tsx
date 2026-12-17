@@ -21,6 +21,7 @@ import {
 } from '@/features/settings/Lib/warrantyDefaults'
 import { readPartsPricingSettings } from '@/features/inventory/Lib/partPricing'
 import { getInventoryPartsList } from '@/features/inventory/Actions/inventoryActions'
+import { getPreviousPartsList } from '@/features/inventory/Actions/getPreviousPartsList'
 import { getLaborPresetsList } from '@/features/labor-presets/Actions/laborPresetActions'
 
 import { getTechnicians, getOrgMembers } from '@/features/workboard/Actions/technicianActions'
@@ -50,6 +51,7 @@ import { getCachedSession, getCachedMembership } from '@/lib/cached-session'
 import { canOpenAndEditSettings } from '@/lib/settings-access'
 import { canEditVehicles } from '@/lib/vehicle-access'
 import { canTakePayments } from '@/lib/billing-access'
+import { canCreateInventory } from '@/lib/inventory-access'
 import { ServicePageClient } from '@/features/vehicles/Components/service-page/ServicePageClient'
 import { listDesignOptions } from '@/features/invoice-designer/Actions/documentDesignActions'
 import { rendersFromIssue } from '@/features/invoices/Lib/issuedInvoice'
@@ -79,6 +81,7 @@ export async function ServiceRecordPage({
     result,
     settingsResult,
     inventoryResult,
+    previousPartsResult,
     techniciansResult,
     presetsResult,
     authContext,
@@ -109,6 +112,7 @@ export async function ServiceRecordPage({
       ...WARRANTY_SETTING_KEYS,
     ]),
     getInventoryPartsList(),
+    getPreviousPartsList(),
     getTechnicians(),
     getLaborPresetsList(),
     getAuthContext(),
@@ -160,6 +164,8 @@ export async function ServiceRecordPage({
     }
   )
   const inventoryParts = inventoryResult.success && inventoryResult.data ? inventoryResult.data : []
+  const previousParts =
+    previousPartsResult.success && previousPartsResult.data ? previousPartsResult.data : []
   const laborPresets = presetsResult.success && presetsResult.data ? presetsResult.data : []
   const initialVehicle = record.vehicle
     ? {
@@ -221,6 +227,8 @@ export async function ServiceRecordPage({
   const canSetCustomer = await canEditVehicles(authContext)
   // Whether the header's "Unpaid" opens the payment form.
   const canTakePayment = await canTakePayments(authContext)
+  // Whether an unlinked part line offers to add the part to inventory.
+  const canAddToInventory = await canCreateInventory(authContext)
 
   const [currentUser, features, aiConfigured, dictation, tireHotel] = await Promise.all([
     session?.user?.id
@@ -496,6 +504,8 @@ export async function ServiceRecordPage({
         taxOffer={taxOffer}
         initialData={initialData}
         inventoryParts={inventoryParts}
+        previousParts={previousParts}
+        canAddToInventory={canAddToInventory}
         laborPresets={laborPresets}
         initialVehicle={initialVehicle}
         boardTechnicians={boardTechnicians}

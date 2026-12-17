@@ -518,6 +518,8 @@ export function ModernDetails(props: ModernDetailsProps) {
                     currencyCode={currencyCode}
                     hasInventory={props.inventoryParts.length > 0}
                     inventoryParts={props.inventoryParts}
+                    previousParts={props.previousParts}
+                    canAddToInventory={props.canAddToInventory}
                     onOpenInventory={onOpenInventory}
                     onScanBarcode={props.onScanBarcode}
                     defaultMarkupPercent={props.defaultMarkupPercent}

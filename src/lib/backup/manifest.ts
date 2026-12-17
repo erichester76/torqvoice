@@ -104,6 +104,20 @@ export const BACKUP_ENTITIES: readonly BackupEntity[] = [
     clearOrder: 60,
   },
   {
+    model: 'Vendor',
+    key: 'vendors',
+    option: 'inventory',
+    restore: 'replace',
+    clearOrder: 63,
+  },
+  {
+    model: 'PurchaseOrder',
+    key: 'purchaseOrders',
+    option: 'inventory',
+    restore: 'replace',
+    clearOrder: 61,
+  },
+  {
     model: 'InventoryPart',
     key: 'inventoryParts',
     option: 'inventory',
@@ -111,6 +125,12 @@ export const BACKUP_ENTITIES: readonly BackupEntity[] = [
     clearOrder: 62,
   },
   { model: 'StockMovement', option: 'inventory', nestedUnder: 'InventoryPart', restore: 'replace' },
+  {
+    model: 'PurchaseOrderItem',
+    option: 'inventory',
+    nestedUnder: 'PurchaseOrder',
+    restore: 'replace',
+  },
   { model: 'Vehicle', key: 'vehicles', option: 'vehicles', restore: 'replace', clearOrder: 50 },
   { model: 'ServiceRequest', option: 'vehicles', nestedUnder: 'Vehicle', restore: 'replace' },
   {

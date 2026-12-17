@@ -237,7 +237,15 @@
     "platform_grantSuperAdmin": "Nadano superadmina",
     "platform_revokeSuperAdmin": "Odebrano superadmina",
     "service_cancel": "Anulowano fakturę",
-    "customer_attachSender": "Dodano nadawcę do klienta"
+    "customer_attachSender": "Dodano nadawcę do klienta",
+    "vendor_create": "Created Vendor",
+    "vendor_update": "Updated Vendor",
+    "vendor_delete": "Deleted Vendor",
+    "purchase_order_create": "Created Purchase Order",
+    "purchase_order_update": "Updated Purchase Order",
+    "purchase_order_status": "Changed Purchase Order Status",
+    "purchase_order_cancel": "Cancelled Purchase Order",
+    "purchase_order_receive": "Received Purchase Order"
   },
   "summary": {
     "auth_twoFactorEnabled": "Włączono logowanie dwuskładnikowe",
@@ -436,6 +444,14 @@
     "service_cancelRefund": "Anulowano fakturę {ref} i zapisano zwrot {amount}",
     "einvoice_send": "Wysłano fakturę jako e-fakturę",
     "einvoice_resend": "Ponownie wysłano e-fakturę",
-    "customer_attachSender": "Dodano {from} do klienta {name}"
+    "customer_attachSender": "Dodano {from} do klienta {name}",
+    "vendor_create": "Created vendor \"{name}\"",
+    "vendor_update": "Updated vendor {id}",
+    "vendor_delete": "Deleted vendor \"{name}\"",
+    "purchase_order_create": "Created purchase order {ref}",
+    "purchase_order_update": "Updated purchase order {ref}",
+    "purchase_order_status": "Marked purchase order {ref} as {status}",
+    "purchase_order_cancel": "Cancelled purchase order {ref}",
+    "purchase_order_receive": "Received stock on purchase order {ref}"
   }
 }

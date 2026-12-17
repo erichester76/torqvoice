@@ -1,7 +1,6 @@
 import { z } from 'zod'
 import { imageUrlSchema } from '@/lib/upload-url'
 import { MAX_PART_TAGS, MAX_TAG_LENGTH } from '../Lib/partTags'
-import { supplierUrlSchema } from '../Lib/supplierUrl'
 
 export const createInventoryPartSchema = z.object({
   name: z.string().min(1, 'Part name is required'),
@@ -18,10 +17,7 @@ export const createInventoryPartSchema = z.object({
   unit: z.string().max(20).optional(),
   unitCost: z.coerce.number().min(0, 'Unit cost must be 0 or more').default(0),
   sellPrice: z.coerce.number().min(0, 'Sell price must be 0 or more').default(0),
-  supplier: z.string().optional(),
-  supplierPhone: z.string().optional(),
-  supplierEmail: z.string().optional(),
-  supplierUrl: supplierUrlSchema.optional().or(z.literal('')),
+  vendorId: z.string().max(100).optional(),
   gallery: z
     .array(
       z.object({

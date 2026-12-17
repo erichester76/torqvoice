@@ -73,7 +73,10 @@
     "calendar": "التقويم",
     "messages": "الرسائل",
     "inspections": "الفحوصات",
-    "inspectionDetails": "تفاصيل الفحص"
+    "inspectionDetails": "تفاصيل الفحص",
+    "vendors": "Vendors",
+    "purchaseOrders": "Purchase Orders",
+    "purchaseOrderDetails": "Purchase Order Details"
   },
   "search": "بحث...",
   "readMore": "اقرأ المزيد",

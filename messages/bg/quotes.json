@@ -123,7 +123,8 @@
     "addFromInventory": "От склада",
     "unitCost": "Доставна цена",
     "markupPercent": "Надценка (%)",
-    "nameMissingHint": "Редовете без наименование на резервна част няма да бъдат запазени."
+    "nameMissingHint": "Редовете без наименование на резервна част няма да бъдат запазени.",
+    "addToInventory": "Add to inventory"
   },
   "labor": {
     "title": "Труд и услуги",
@@ -320,5 +321,23 @@
     "expired": "Изтекла",
     "converted": "Преобразувана",
     "changes_requested": "Поискани промени"
+  },
+  "convertReview": {
+    "title": "Parts to order",
+    "description": "Stock on hand cannot cover every part on this quote. Review what to order and confirm the conversion.",
+    "part": "Part",
+    "inStock": "In stock",
+    "needed": "Needed",
+    "orderQuantity": "Order qty",
+    "vendor": "Vendor",
+    "noVendor": "No vendor",
+    "selectPart": "Order {name}",
+    "orderQuantityFor": "Order quantity for {name}",
+    "vendorFor": "Vendor for {name}",
+    "unit": "unit",
+    "hint": "Purchase orders are created for the selected parts and the work order starts as Waiting on parts. You can change or add orders later.",
+    "cancel": "Cancel",
+    "confirm": "Create orders and convert",
+    "convertWithout": "Convert without orders"
   }
 }

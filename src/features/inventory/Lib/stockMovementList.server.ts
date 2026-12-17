@@ -42,6 +42,7 @@ export const stockMovementListSelect = {
   note: true,
   createdAt: true,
   serviceRecordLabel: true,
+  purchaseOrder: { select: { id: true, poNumber: true } },
   user: { select: { name: true } },
   serviceRecord: {
     select: {
@@ -62,6 +63,7 @@ type MovementRow = {
   note: string | null
   createdAt: Date
   serviceRecordLabel: string | null
+  purchaseOrder: { id: string; poNumber: string | null } | null
   user: { name: string | null } | null
   serviceRecord: {
     id: string
@@ -91,7 +93,13 @@ export function presentStockMovement(m: MovementRow, dates: WorkshopDateSettings
     // Present only while the job still exists; the label below outlives it.
     serviceRecordId: m.serviceRecord?.id ?? null,
     vehicleId: m.serviceRecord?.vehicleId ?? null,
-    label: m.serviceRecord?.invoiceNumber || m.serviceRecord?.title || m.serviceRecordLabel || null,
+    label:
+      m.serviceRecord?.invoiceNumber ||
+      m.serviceRecord?.title ||
+      m.purchaseOrder?.poNumber ||
+      m.serviceRecordLabel ||
+      null,
+    purchaseOrderId: m.purchaseOrder?.id ?? null,
     vehicle: vehicle
       ? [vehicle.make, vehicle.model, vehicle.licensePlate ? `(${vehicle.licensePlate})` : null]
           .filter(Boolean)

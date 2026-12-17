@@ -30,6 +30,7 @@ import {
 import { getStockMovementRows } from '@/features/inventory/Actions/getStockMovementRows'
 import type { Cursor } from '@/lib/keyset'
 import { InventoryPartForm } from '@/features/inventory/Components/InventoryPartForm'
+import type { VendorOption } from '@/features/inventory/Components/VendorCombobox'
 import { PartTagChips } from '@/features/inventory/Components/PartTagChips'
 import { STOCK_MOVEMENT_REASONS } from '@/features/inventory/Lib/stockMovementReasons'
 import { isLow as isLowStock } from '@/features/inventory/Lib/lowStockAlerts'
@@ -48,6 +49,7 @@ interface Movement {
   createdAtLabel: string
   userName: string | null
   serviceRecordId: string | null
+  purchaseOrderId?: string | null
   vehicleId: string | null
   label: string | null
   vehicle: string | null
@@ -74,6 +76,7 @@ export function PartDetailClient({
   tagSuggestions = [],
   lowStockDefault,
   unitSystem,
+  vendors = [],
 }: {
   part: Part
   /** The history's first batch, rendered on the server. */
@@ -89,6 +92,8 @@ export function PartDetailClient({
   lowStockDefault: number
   /** workshop.unitSystem, orders unit suggestions in the edit form. */
   unitSystem?: string
+  /** Vendors offered in the edit form. */
+  vendors?: VendorOption[]
 }) {
   const t = useTranslations('inventory')
   const router = useRouter()
@@ -139,6 +144,8 @@ export function PartDetailClient({
         return t('history.reasons.bulk_markup')
       case 'stock_tracking_off':
         return t('history.reasons.stock_tracking_off')
+      case 'purchase_order_received':
+        return t('history.reasons.purchase_order_received')
       default:
         // A row written by a newer build may carry a reason this one has no
         // translation for; show the raw value rather than an empty cell.
@@ -158,7 +165,9 @@ export function PartDetailClient({
           </Button>
           <h1 className="text-2xl font-bold tracking-tight">{part.name}</h1>
           <p className="text-sm text-muted-foreground">
-            {[part.partNumber, part.category, part.location].filter(Boolean).join(' · ') || '—'}
+            {[part.partNumber, part.category, part.vendor?.name, part.location]
+              .filter(Boolean)
+              .join(' · ') || '—'}
           </p>
           <PartTagChips
             tags={part.tags ?? []}
@@ -259,6 +268,14 @@ export function PartDetailClient({
                         {m.label}
                         <ArrowUpRight className="h-3 w-3" />
                       </Link>
+                    ) : m.purchaseOrderId ? (
+                      <Link
+                        href={`/inventory/purchase-orders/${m.purchaseOrderId}`}
+                        className="inline-flex items-center gap-1 font-medium text-primary hover:underline"
+                      >
+                        {m.label}
+                        <ArrowUpRight className="h-3 w-3" />
+                      </Link>
                     ) : (
                       <p className="font-medium">{m.label ?? '—'}</p>
                     )}
@@ -353,6 +370,14 @@ export function PartDetailClient({
                           {m.label}
                           <ArrowUpRight className="h-3 w-3" />
                         </Link>
+                      ) : m.purchaseOrderId ? (
+                        <Link
+                          href={`/inventory/purchase-orders/${m.purchaseOrderId}`}
+                          className="inline-flex items-center gap-1 text-primary hover:underline"
+                        >
+                          {m.label}
+                          <ArrowUpRight className="h-3 w-3" />
+                        </Link>
                       ) : (
                         <span className="text-muted-foreground">{m.label ?? '—'}</span>
                       )}
@@ -387,6 +412,7 @@ export function PartDetailClient({
         unitSystem={unitSystem}
         categories={categories}
         tagSuggestions={tagSuggestions}
+        vendors={vendors}
       />
     </div>
   )

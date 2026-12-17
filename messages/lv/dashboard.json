@@ -131,7 +131,8 @@
     "viewQuote": "Skatīt piedāvājumu",
     "view": "Skatīt",
     "noData": "Nav klientu atbilžu.",
-    "dismissAriaLabel": "Noraidīt atbildi"
+    "dismissAriaLabel": "Noraidīt atbildi",
+    "convertFailed": "Could not convert the quote."
   },
   "recentCompleted": {
     "title": "Nesen pabeigtie",

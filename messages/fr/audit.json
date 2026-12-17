@@ -237,7 +237,15 @@
     "platform_grantSuperAdmin": "Super administrateur accordé",
     "platform_revokeSuperAdmin": "Super administrateur retiré",
     "service_cancel": "Facture annulée",
-    "customer_attachSender": "Expéditeur ajouté au client"
+    "customer_attachSender": "Expéditeur ajouté au client",
+    "vendor_create": "Created Vendor",
+    "vendor_update": "Updated Vendor",
+    "vendor_delete": "Deleted Vendor",
+    "purchase_order_create": "Created Purchase Order",
+    "purchase_order_update": "Updated Purchase Order",
+    "purchase_order_status": "Changed Purchase Order Status",
+    "purchase_order_cancel": "Cancelled Purchase Order",
+    "purchase_order_receive": "Received Purchase Order"
   },
   "summary": {
     "auth_twoFactorEnabled": "A activé la connexion à deux facteurs",
@@ -436,6 +444,14 @@
     "service_cancelRefund": "Facture {ref} annulée et remboursement de {amount} enregistré",
     "einvoice_send": "Facture envoyée comme facture électronique",
     "einvoice_resend": "Facture électronique renvoyée",
-    "customer_attachSender": "A ajouté {from} au client {name}"
+    "customer_attachSender": "A ajouté {from} au client {name}",
+    "vendor_create": "Created vendor \"{name}\"",
+    "vendor_update": "Updated vendor {id}",
+    "vendor_delete": "Deleted vendor \"{name}\"",
+    "purchase_order_create": "Created purchase order {ref}",
+    "purchase_order_update": "Updated purchase order {ref}",
+    "purchase_order_status": "Marked purchase order {ref} as {status}",
+    "purchase_order_cancel": "Cancelled purchase order {ref}",
+    "purchase_order_receive": "Received stock on purchase order {ref}"
   }
 }

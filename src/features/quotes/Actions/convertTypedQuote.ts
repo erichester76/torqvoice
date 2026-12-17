@@ -14,6 +14,7 @@ import { withAuth } from '@/lib/with-auth'
 import { resolutionsSchema } from '../Lib/conversionConflicts'
 import { addQuoteToJob, raiseJobFromQuote, type SettleVehicle } from '../Lib/convertQuote.server'
 import { typedVehicleColumns, typedVehicleOf } from '../Lib/typedVehicle'
+import { conversionPurchaseOrdersSchema } from '@/features/inventory/Schema/purchaseOrderSchema'
 
 const VEHICLE_CHANGED = 'The vehicle on this quote has changed. Reload the page and try again.'
 
@@ -43,6 +44,7 @@ const inputSchema = z
     workOrder: z
       .object({ id: z.string().min(1), resolutions: resolutionsSchema.optional() })
       .optional(),
+    purchaseOrders: conversionPurchaseOrdersSchema,
   })
   // A vehicle saved by this very conversion has no work order to be added to.
   .refine((input) => !(input.vehicle.kind === 'save' && input.workOrder), {
@@ -63,7 +65,7 @@ const inputSchema = z
 export async function convertQuoteWithTypedVehicle(input: unknown) {
   const parsed = inputSchema.safeParse(input)
   if (!parsed.success) return { success: false as const, error: 'Invalid choices' }
-  const { quoteId, vehicle, workOrder } = parsed.data
+  const { quoteId, vehicle, workOrder, purchaseOrders } = parsed.data
 
   // The rights the conversion itself asks for, as the older actions do, and
   // those of adding a vehicle when one is added.
@@ -185,7 +187,8 @@ export async function convertQuoteWithTypedVehicle(input: unknown) {
           vehicle.vehicleId,
           workOrder.id,
           workOrder.resolutions ?? {},
-          settle
+          settle,
+          purchaseOrders
         )
         revalidatePath(`/quotes/${quoteId}`)
         return {
@@ -203,7 +206,8 @@ export async function convertQuoteWithTypedVehicle(input: unknown) {
       const record = await raiseJobFromQuote(
         { userId, organizationId },
         quoteId,
-        vehicle.kind === 'saved' ? { id: vehicle.vehicleId, settle } : { id: null, settle }
+        vehicle.kind === 'saved' ? { id: vehicle.vehicleId, settle } : { id: null, settle },
+        purchaseOrders
       )
       revalidatePath(`/quotes/${quoteId}`)
       const made = saved as Awaited<ReturnType<typeof createVehicleRow>> | null

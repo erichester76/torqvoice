@@ -49,6 +49,7 @@ import {
 import type { QuoteRecord, QuotePartInput, QuoteLaborInput } from './quote-page-types'
 import { emptyPart, makeEmptyLabor, makeEmptyService } from './quote-page-types'
 import { useConvertTargets } from './useConvertTargets'
+import { usePurchaseOrderReview } from './usePurchaseOrderReview'
 import { useTypedVehicleCheck } from './TypedVehicleFields'
 import { useTypedVehicleState } from './useTypedVehicleState'
 import type { CustomFieldsSave } from '@/features/custom-fields/Components/CustomFieldsForm'
@@ -201,6 +202,10 @@ export function useQuoteFormState({
     convertResolutions,
   } = targets
   const [resolving, setResolving] = useState(false)
+  const convertReview = usePurchaseOrderReview({
+    quoteId: quote.id,
+    enabled: partItems.some((part) => !part.excluded && !!part.inventoryPartId),
+  })
 
   // The day the quote is valid until, as the workshop's calendar has it. The
   // server reads the saved field in the workshop's zone, so the field has to
@@ -822,29 +827,41 @@ export function useQuoteFormState({
       modal.open('error', 'Error', t('page.convertConflicts.unanswered'))
       return
     }
-    setConverting(true)
-    const result = addToExisting
-      ? await addQuoteToServiceRecord(
-          quote.id,
-          convertVehicleId,
-          convertTargetId,
-          convertResolutions
-        )
-      : await convertQuoteToServiceRecord(quote.id, convertVehicleId)
-    if (result.success && result.data) {
-      // The job kept its own Reference / PO over the quote's: said, with both.
-      const kept = 'referenceKept' in result.data ? result.data.referenceKept : null
-      if (kept) {
-        toast.info(t('page.convertReferenceKept', { job: kept.job, quote: kept.quote }), {
-          duration: 15000,
-        })
+    await convertReview.begin(async (purchaseOrders) => {
+      setConverting(true)
+      const result = addToExisting
+        ? purchaseOrders.length > 0
+          ? await addQuoteToServiceRecord(
+              quote.id,
+              convertVehicleId,
+              convertTargetId,
+              convertResolutions,
+              purchaseOrders
+            )
+          : await addQuoteToServiceRecord(
+              quote.id,
+              convertVehicleId,
+              convertTargetId,
+              convertResolutions
+            )
+        : purchaseOrders.length > 0
+          ? await convertQuoteToServiceRecord(quote.id, convertVehicleId, purchaseOrders)
+          : await convertQuoteToServiceRecord(quote.id, convertVehicleId)
+      if (result.success && result.data) {
+        // The job kept its own Reference / PO over the quote's: said, with both.
+        const kept = 'referenceKept' in result.data ? result.data.referenceKept : null
+        if (kept) {
+          toast.info(t('page.convertReferenceKept', { job: kept.job, quote: kept.quote }), {
+            duration: 15000,
+          })
+        }
+        router.push(`/vehicles/${convertVehicleId}/service/${result.data.id}`)
+        router.refresh()
+      } else {
+        modal.open('error', 'Error', result.error || t('page.failedConvert'))
       }
-      router.push(`/vehicles/${convertVehicleId}/service/${result.data.id}`)
-      router.refresh()
-    } else {
-      modal.open('error', 'Error', result.error || t('page.failedConvert'))
-    }
-    setConverting(false)
+      setConverting(false)
+    })
   }
 
   const handleResolveResponse = async () => {
@@ -901,6 +918,7 @@ export function useQuoteFormState({
     convertVehicleId,
     setConvertVehicleId,
     converting,
+    convertReview,
     ...targets,
     targets,
     typed,

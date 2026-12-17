@@ -73,7 +73,10 @@
     "calendar": "Takvim",
     "messages": "Mesajlar",
     "inspections": "Muayeneler",
-    "inspectionDetails": "Muayene Detayları"
+    "inspectionDetails": "Muayene Detayları",
+    "vendors": "Vendors",
+    "purchaseOrders": "Purchase Orders",
+    "purchaseOrderDetails": "Purchase Order Details"
   },
   "search": "Ara...",
   "readMore": "Daha fazla bilgi",

@@ -163,7 +163,8 @@
     "outOfStock": "Agotado",
     "onBackorder": "En pedido pendiente ({count})",
     "nameMissingHint": "Las filas sin nombre de pieza no se guardan.",
-    "fitsVehicleFirst": "Las piezas etiquetadas para {vehicle} aparecen primero."
+    "fitsVehicleFirst": "Las piezas etiquetadas para {vehicle} aparecen primero.",
+    "addToInventory": "Add to inventory"
   },
   "labor": {
     "title": "Mano de Obra",

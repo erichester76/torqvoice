@@ -131,7 +131,8 @@
     "viewQuote": "Offerte bekijken",
     "view": "Bekijken",
     "noData": "Geen klantreacties.",
-    "dismissAriaLabel": "Reactie negeren"
+    "dismissAriaLabel": "Reactie negeren",
+    "convertFailed": "Could not convert the quote."
   },
   "recentCompleted": {
     "title": "Recent afgerond",

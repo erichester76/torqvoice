@@ -12,7 +12,9 @@ import {
 } from '@/features/settings/Lib/warrantyDefaults'
 import { getLaborPresetsList } from '@/features/labor-presets/Actions/laborPresetActions'
 import { getInventoryPartsList } from '@/features/inventory/Actions/inventoryActions'
+import { getPreviousPartsList } from '@/features/inventory/Actions/getPreviousPartsList'
 import { getAuthContext } from '@/lib/get-auth-context'
+import { canCreateInventory } from '@/lib/inventory-access'
 import { getQuoteLockState } from '@/lib/document-lock.server'
 import { getFeatures } from '@/lib/features'
 import { PageHeader } from '@/components/page-header'
@@ -27,29 +29,36 @@ export function generateMetadata() {
 
 export default async function QuoteDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
-  const [result, settingsResult, presetsResult, inventoryResult, authContext] = await Promise.all([
-    getQuote(id),
-    getDisplaySettings([
-      SETTING_KEYS.CURRENCY_CODE,
-      SETTING_KEYS.DEFAULT_TAX_RATE,
-      SETTING_KEYS.TAX_ENABLED,
-      ...TAX_APPLIES_SETTING_KEYS,
-      SETTING_KEYS.DEFAULT_LABOR_RATE,
-      SETTING_KEYS.UNIT_SYSTEM,
-      SETTING_KEYS.PARTS_DEFAULT_MARKUP_PERCENT,
-      SETTING_KEYS.PARTS_MARKUP_APPLIES_TO_INVENTORY,
-      SETTING_KEYS.PARTS_MARKUP_TIERS,
-      ...WARRANTY_SETTING_KEYS,
-      ...SHOP_FEE_SETTING_KEYS,
-    ]),
-    getLaborPresetsList(),
-    getInventoryPartsList(),
-    getAuthContext(),
-  ])
+  const [result, settingsResult, presetsResult, inventoryResult, previousPartsResult, authContext] =
+    await Promise.all([
+      getQuote(id),
+      getDisplaySettings([
+        SETTING_KEYS.CURRENCY_CODE,
+        SETTING_KEYS.DEFAULT_TAX_RATE,
+        SETTING_KEYS.TAX_ENABLED,
+        ...TAX_APPLIES_SETTING_KEYS,
+        SETTING_KEYS.DEFAULT_LABOR_RATE,
+        SETTING_KEYS.UNIT_SYSTEM,
+        SETTING_KEYS.PARTS_DEFAULT_MARKUP_PERCENT,
+        SETTING_KEYS.PARTS_MARKUP_APPLIES_TO_INVENTORY,
+        SETTING_KEYS.PARTS_MARKUP_TIERS,
+        ...WARRANTY_SETTING_KEYS,
+        ...SHOP_FEE_SETTING_KEYS,
+      ]),
+      getLaborPresetsList(),
+      getInventoryPartsList(),
+      getPreviousPartsList(),
+      getAuthContext(),
+    ])
   const inventoryParts = inventoryResult.success && inventoryResult.data ? inventoryResult.data : []
+  const previousParts =
+    previousPartsResult.success && previousPartsResult.data ? previousPartsResult.data : []
 
   const orgId = authContext?.organizationId
-  const features = orgId ? await getFeatures(orgId) : null
+  const [features, canAddToInventory] = await Promise.all([
+    orgId ? getFeatures(orgId) : Promise.resolve(null),
+    canCreateInventory(authContext),
+  ])
   const lockState = orgId
     ? await getQuoteLockState(id, orgId)
     : { locked: false, reason: null, unlockedAt: null }
@@ -113,6 +122,8 @@ export default async function QuoteDetailPage({ params }: { params: Promise<{ id
         distanceUnit={settings[SETTING_KEYS.UNIT_SYSTEM] === 'metric' ? 'km' : 'mi'}
         laborPresets={laborPresets}
         inventoryParts={inventoryParts}
+        previousParts={previousParts}
+        canAddToInventory={canAddToInventory}
       />
     </div>
   )

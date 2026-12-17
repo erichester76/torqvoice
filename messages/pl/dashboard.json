@@ -131,7 +131,8 @@
     "viewQuote": "Pokaż wycenę",
     "view": "Pokaż",
     "noData": "Brak odpowiedzi klientów.",
-    "dismissAriaLabel": "Odrzuć odpowiedź"
+    "dismissAriaLabel": "Odrzuć odpowiedź",
+    "convertFailed": "Could not convert the quote."
   },
   "recentCompleted": {
     "title": "Ostatnio ukończone",

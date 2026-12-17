@@ -73,7 +73,10 @@
     "calendar": "Calendrier",
     "messages": "Messages",
     "inspections": "Inspections",
-    "inspectionDetails": "Détails de l’inspection"
+    "inspectionDetails": "Détails de l’inspection",
+    "vendors": "Vendors",
+    "purchaseOrders": "Purchase Orders",
+    "purchaseOrderDetails": "Purchase Order Details"
   },
   "search": "Rechercher…",
   "readMore": "En savoir plus",

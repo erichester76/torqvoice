@@ -60,7 +60,7 @@ export async function getInventoryPartsPaginated(params: {
               { partNumber: { contains: word, mode } },
               { barcode: { contains: word, mode } },
               { description: { contains: word, mode } },
-              { supplier: { contains: word, mode } },
+              { vendor: { name: { contains: word, mode } } },
               { location: { contains: word, mode } },
               { id: { in: tagged[i] } },
             ],
@@ -123,10 +123,13 @@ export async function getInventoryPartsPaginated(params: {
       const [parts, total] = await Promise.all([
         db.inventoryPart.findMany({
           where,
-          orderBy: { [sortColumn]: dir },
+          orderBy: sortColumn === 'supplier' ? { vendor: { name: dir } } : { [sortColumn]: dir },
           skip,
           take: pageSize,
-          include: { gallery: { orderBy: { sortOrder: 'asc' } } },
+          include: {
+            gallery: { orderBy: { sortOrder: 'asc' } },
+            vendor: { select: { id: true, name: true, website: true } },
+          },
         }),
         db.inventoryPart.count({ where }),
       ])
@@ -152,7 +155,10 @@ export async function getInventoryPart(partId: string) {
     async ({ userId, organizationId }) => {
       const part = await db.inventoryPart.findFirst({
         where: { id: partId, organizationId },
-        include: { gallery: { orderBy: { sortOrder: 'asc' } } },
+        include: {
+          gallery: { orderBy: { sortOrder: 'asc' } },
+          vendor: { select: { id: true, name: true, website: true } },
+        },
       })
       if (!part) throw new Error('Part not found')
       return part
@@ -183,10 +189,7 @@ export async function createInventoryPart(input: unknown) {
             barcode: barcode ?? undefined,
             description: rest.description || undefined,
             category: rest.category || undefined,
-            supplier: rest.supplier || undefined,
-            supplierPhone: rest.supplierPhone || undefined,
-            supplierEmail: rest.supplierEmail || undefined,
-            supplierUrl: rest.supplierUrl || undefined,
+            vendorId: rest.vendorId || null,
             imageUrl: gallery?.[0]?.url || undefined,
             location: rest.location || undefined,
             tags: normalizePartTags(rest.tags ?? []),
@@ -283,7 +286,7 @@ export async function updateInventoryPart(input: unknown) {
 
       const nextBarcode =
         updateData.barcode !== undefined ? normalizeBarcode(updateData.barcode) : undefined
-      const changes: Prisma.InventoryPartUpdateManyMutationInput = {
+      const changes: Prisma.InventoryPartUncheckedUpdateManyInput = {
         ...updateData,
         // An untracked part holds no stock and is never low, whatever
         // the form sent. Turned back on, it starts from what is typed.
@@ -294,13 +297,7 @@ export async function updateInventoryPart(input: unknown) {
         description:
           updateData.description !== undefined ? updateData.description || null : undefined,
         category: updateData.category !== undefined ? updateData.category || null : undefined,
-        supplier: updateData.supplier !== undefined ? updateData.supplier || null : undefined,
-        supplierPhone:
-          updateData.supplierPhone !== undefined ? updateData.supplierPhone || null : undefined,
-        supplierEmail:
-          updateData.supplierEmail !== undefined ? updateData.supplierEmail || null : undefined,
-        supplierUrl:
-          updateData.supplierUrl !== undefined ? updateData.supplierUrl || null : undefined,
+        vendorId: updateData.vendorId !== undefined ? updateData.vendorId || null : undefined,
         location: updateData.location !== undefined ? updateData.location || null : undefined,
         tags: updateData.tags !== undefined ? normalizePartTags(updateData.tags) : undefined,
       }
@@ -498,6 +495,7 @@ export async function getInventoryPartsList() {
           trackStock: true,
           category: true,
           tags: true,
+          vendorId: true,
           gallery: {
             select: { id: true, url: true, sortOrder: true },
             orderBy: { sortOrder: 'asc' },

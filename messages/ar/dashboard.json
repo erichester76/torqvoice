@@ -131,7 +131,8 @@
     "viewQuote": "عرض عرض السعر",
     "view": "عرض",
     "noData": "لا توجد ردود من العملاء.",
-    "dismissAriaLabel": "استبعاد الرد"
+    "dismissAriaLabel": "استبعاد الرد",
+    "convertFailed": "Could not convert the quote."
   },
   "recentCompleted": {
     "title": "المكتملة مؤخرًا",

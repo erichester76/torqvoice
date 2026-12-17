@@ -163,7 +163,8 @@
     "outOfStock": "Nicht auf Lager",
     "onBackorder": "Im Rückstand ({count})",
     "nameMissingHint": "Zeilen ohne Teilenamen werden nicht gespeichert.",
-    "fitsVehicleFirst": "Teile mit Tags für {vehicle} stehen oben."
+    "fitsVehicleFirst": "Teile mit Tags für {vehicle} stehen oben.",
+    "addToInventory": "Add to inventory"
   },
   "labor": {
     "title": "Arbeit",

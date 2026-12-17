@@ -131,7 +131,8 @@
     "viewQuote": "Visualizza preventivo",
     "view": "Visualizza",
     "noData": "Nessuna risposta dai clienti.",
-    "dismissAriaLabel": "Ignora risposta"
+    "dismissAriaLabel": "Ignora risposta",
+    "convertFailed": "Could not convert the quote."
   },
   "recentCompleted": {
     "title": "Completati di recente",

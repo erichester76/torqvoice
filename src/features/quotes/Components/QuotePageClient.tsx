@@ -47,6 +47,7 @@ import { getCurrencySymbol } from '@/lib/format'
 import { typedVehicleOf } from '../Lib/typedVehicle'
 import { ConvertTargetChoice } from './ConvertTargetChoice'
 import { ConvertTypedQuoteDialog } from './ConvertTypedQuoteDialog'
+import { PurchaseOrderReviewDialog } from './PurchaseOrderReviewDialog'
 import type { QuoteAttachment, QuoteRecord, TabType } from './quote-page-types'
 import { StatusBadge } from '@/components/status-badge'
 import { useQuoteFormState } from './useQuoteFormState'
@@ -58,6 +59,7 @@ import {
 } from '@/features/labor-presets/Components/LaborPresetPickerDialog'
 import { QuotePartsEditor } from './QuotePartsEditor'
 import type { InventoryPartOption } from '@/features/vehicles/Components/service-edit/form-types'
+import type { PreviousPart } from '@/features/inventory/Lib/partSuggestions'
 import { QuoteLaborEditor } from './QuoteLaborEditor'
 import { QuoteNotesEditor } from './QuoteNotesEditor'
 import { QuoteRightColumn } from './QuoteRightColumn'
@@ -102,6 +104,8 @@ export function QuotePageClient({
   distanceUnit,
   laborPresets = [],
   inventoryParts = [],
+  previousParts,
+  canAddToInventory = false,
   imageAttachments = [],
   documentAttachments = [],
   maxImages,
@@ -133,6 +137,10 @@ export function QuotePageClient({
   distanceUnit: string
   laborPresets?: LaborPresetOption[]
   inventoryParts?: InventoryPartOption[]
+  /** Parts billed before on work orders or quotes, offered beside stock. */
+  previousParts?: PreviousPart[]
+  /** Whether the viewer may add an unlinked line to inventory. */
+  canAddToInventory?: boolean
   imageAttachments?: QuoteAttachment[]
   documentAttachments?: QuoteAttachment[]
   maxImages?: number
@@ -282,6 +290,8 @@ export function QuotePageClient({
         onAdd={state.addPart}
         onAddBulk={state.addPartBulk}
         inventoryParts={inventoryParts}
+        previousParts={previousParts}
+        canAddToInventory={canAddToInventory}
         vehicle={state.selectedVehicle}
         partsPricing={partsPricing}
         t={t}
@@ -643,6 +653,16 @@ export function QuotePageClient({
                 saveFirst={async () => !state.hasUnsavedChanges || (await state.saveNow())}
               />
             )}
+            <PurchaseOrderReviewDialog
+              open={state.convertReview.open}
+              onOpenChange={(open) => {
+                if (!open) state.convertReview.cancel()
+              }}
+              suggestions={state.convertReview.suggestions}
+              vendors={state.convertReview.vendors}
+              confirming={state.convertReview.confirming}
+              onConfirm={(items) => void state.convertReview.confirm(items)}
+            />
             <Dialog
               open={state.showConvertDialog && !typedVehicle}
               onOpenChange={state.setShowConvertDialog}
@@ -674,6 +694,7 @@ export function QuotePageClient({
                       onClick={state.handleConvert}
                       disabled={
                         state.converting ||
+                        state.convertReview.checking ||
                         !state.convertVehicleId ||
                         (targets.convertMode === 'existing' &&
                           (!targets.convertTargetId ||
@@ -681,7 +702,9 @@ export function QuotePageClient({
                             targets.convertConflictsUnresolved))
                       }
                     >
-                      {state.converting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                      {(state.converting || state.convertReview.checking) && (
+                        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                      )}
                       {targets.convertMode === 'existing'
                         ? t('page.convertAdd')
                         : t('page.convert')}

@@ -131,7 +131,8 @@
     "viewQuote": "Просмотреть предложение",
     "view": "Просмотр",
     "noData": "Нет ответов от клиентов.",
-    "dismissAriaLabel": "Отклонить ответ"
+    "dismissAriaLabel": "Отклонить ответ",
+    "convertFailed": "Could not convert the quote."
   },
   "recentCompleted": {
     "title": "Недавно завершённые",

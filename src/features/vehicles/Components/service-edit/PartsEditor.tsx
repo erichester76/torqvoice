@@ -4,7 +4,7 @@ import { memo, useRef, useCallback, useState, useEffect, useId, useMemo } from '
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
-import { Layers, Package, Percent, Plus, ScanBarcode, Trash2 } from 'lucide-react'
+import { Layers, Package, PackagePlus, Percent, Plus, ScanBarcode, Trash2 } from 'lucide-react'
 import { IconActionButton } from '@/components/icon-action-button'
 import { FieldRow } from '@/components/line-item-field'
 import { cn } from '@/lib/utils'
@@ -44,9 +44,19 @@ import {
   type PartSuggestion,
 } from '@/features/inventory/Components/PartNameSuggestions'
 import {
+  AddPartToInventoryDialog,
+  type LinkedInventoryPart,
+} from '@/features/inventory/Components/AddPartToInventoryDialog'
+import {
+  mergePartSuggestions,
+  NO_PREVIOUS_PARTS,
+  type PreviousPart,
+} from '@/features/inventory/Lib/partSuggestions'
+import {
   isPriceOverridden,
   lineTotal,
   type MarkupTier,
+  markupFromCostAndPrice,
   markupPercentForCost,
   NO_MARKUP_TIERS,
   priceFromCostAndMarkup,
@@ -67,6 +77,10 @@ interface PartsEditorProps {
   hasInventory: boolean
   /** Stocked parts, used for the inline name suggestions. */
   inventoryParts?: PartSuggestion[]
+  /** Parts billed before on work orders or quotes, offered beside stock. */
+  previousParts?: PreviousPart[]
+  /** Whether the viewer may add an unlinked line to inventory. */
+  canAddToInventory?: boolean
   onOpenInventory: () => void
   onScanBarcode?: () => void
   /** Default markup % applied to new manually-added rows. Hidden from customers. */
@@ -100,6 +114,8 @@ const SortablePartRow = memo(function SortablePartRow({
   dragEnabled,
   inventoryParts,
   onSelectSuggestion,
+  onAddToInventory,
+  canAddToInventory,
   defaultMarkupPercent,
   markupAppliesToInventory,
   markupTiers,
@@ -122,6 +138,8 @@ const SortablePartRow = memo(function SortablePartRow({
   currencyCode: string
   inventoryParts: PartSuggestion[]
   onSelectSuggestion: (index: number, part: PartSuggestion) => void
+  onAddToInventory: (index: number) => void
+  canAddToInventory: boolean
   defaultMarkupPercent: number
   markupAppliesToInventory: boolean
   markupTiers: MarkupTier[]
@@ -167,11 +185,24 @@ const SortablePartRow = memo(function SortablePartRow({
       <div className="flex min-w-0 flex-col gap-2 @2xl:contents">
         <FieldRow label={t('partNumber')}>
           <div className="flex w-full flex-col gap-1">
-            <Input
-              placeholder={t('partNumber')}
-              value={part.partNumber ?? ''}
-              onChange={(e) => updatePart(index, 'partNumber', e.target.value)}
-            />
+            <div className="relative">
+              <Input
+                placeholder={t('partNumber')}
+                value={part.partNumber ?? ''}
+                onChange={(e) => updatePart(index, 'partNumber', e.target.value)}
+              />
+              <PartNameSuggestions
+                query={part.partNumber ?? ''}
+                parts={inventoryParts}
+                disabled={!!part.inventoryPartId}
+                hideWhenExact={false}
+                currencyCode={currencyCode}
+                defaultMarkupPercent={defaultMarkupPercent}
+                markupAppliesToInventory={markupAppliesToInventory}
+                markupTiers={markupTiers}
+                onSelect={(picked) => onSelectSuggestion(index, picked)}
+              />
+            </div>
             {/* The category decides which group the line prints under on a
                 sheet that groups its parts. A stocked part brings its own;
                 a typed line can be given one here. */}
@@ -319,6 +350,19 @@ const SortablePartRow = memo(function SortablePartRow({
             </div>
             <LineFieldError id={errorId('total')} error={issues.total} />
           </div>
+          {canAddToInventory && !part.inventoryPartId && part.name.trim() && (
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              className="h-9 w-9 shrink-0 text-muted-foreground hover:text-foreground"
+              onClick={() => onAddToInventory(index)}
+              aria-label={t('addToInventory')}
+              title={t('addToInventory')}
+            >
+              <PackagePlus className="h-4 w-4" />
+            </Button>
+          )}
           <Button
             type="button"
             variant="ghost"
@@ -343,6 +387,8 @@ export function PartsEditor({
   currencyCode,
   hasInventory,
   inventoryParts = NO_INVENTORY,
+  previousParts = NO_PREVIOUS_PARTS,
+  canAddToInventory = false,
   onOpenInventory,
   onScanBarcode,
   defaultMarkupPercent = 0,
@@ -353,28 +399,52 @@ export function PartsEditor({
   const t = useTranslations('service.parts')
   const modern = useModernWorkOrder()
   const categoryListId = useId()
+  const suggestions = useMemo(
+    () => mergePartSuggestions(inventoryParts, previousParts),
+    [inventoryParts, previousParts]
+  )
   // The categories the stock already uses, offered as the line is typed, so a
   // free-text part lands in the same group as the stocked ones.
   const categories = useMemo(
     () =>
-      [
-        ...new Set(inventoryParts.map((p) => p.category?.trim()).filter(Boolean)),
-      ].sort() as string[],
-    [inventoryParts]
+      [...new Set(suggestions.map((p) => p.category?.trim()).filter(Boolean))].sort() as string[],
+    [suggestions]
   )
   const [mounted, setMounted] = useState(false)
   useEffect(() => setMounted(true), [])
+  const [addIndex, setAddIndex] = useState<number | null>(null)
   const keyCounterRef = useRef(0)
 
   // Applying a suggestion sets name, number, cost, price and the stock link
   // together. Doing it in one setPartItems pass keeps the row consistent and
   // avoids five renders; the inventoryPartId is what makes the job deduct
-  // stock when it is saved.
+  // stock when it is saved. A previously used part that is not in stock fills
+  // the line from what was last billed, without linking it to stock.
   const handleSelectSuggestion = useCallback(
     (index: number, picked: PartSuggestion) => {
       setPartItems((prev) =>
         prev.map((row, i) => {
           if (i !== index) return row
+          if (picked.source === 'history') {
+            const unitCost = picked.unitCost
+            const unitPrice = picked.sellPrice
+            const markupPercent =
+              picked.markupPercent ?? markupFromCostAndPrice(unitCost, unitPrice)
+            return {
+              ...row,
+              name: picked.name,
+              partNumber: picked.partNumber ?? '',
+              unit: picked.unit ?? null,
+              category: picked.category ?? null,
+              unitCost,
+              unitPrice,
+              markupPercent,
+              priceOverridden: isPriceOverridden({ unitCost, markupPercent, unitPrice }),
+              total: lineTotal(row.quantity, unitPrice),
+              inventoryPartId: undefined,
+              markupFollowsTiers: false,
+            }
+          }
           // Same pricing rule as the inventory picker, so a part costs the
           // same however it was added to the line.
           const { unitPrice, markupPercent } = resolvePartPrice(picked, {
@@ -408,6 +478,44 @@ export function PartsEditor({
       )
     },
     [setPartItems, defaultMarkupPercent, markupAppliesToInventory, markupTiers]
+  )
+
+  const handleAddToInventory = useCallback((index: number) => setAddIndex(index), [])
+
+  const handleInventoryCreated = useCallback(
+    (created: LinkedInventoryPart) => {
+      if (addIndex === null) return
+      setPartItems((prev) =>
+        prev.map((row, i) => {
+          if (i !== addIndex) return row
+          const { unitPrice, markupPercent } = resolvePartPrice(created, {
+            defaultMarkupPercent,
+            markupAppliesToInventory,
+            markupTiers,
+          })
+          return {
+            ...row,
+            name: created.name,
+            partNumber: created.partNumber ?? '',
+            unit: created.unit ?? null,
+            category: created.category ?? null,
+            unitCost: created.unitCost,
+            unitPrice,
+            markupPercent,
+            priceOverridden: isPriceOverridden({
+              unitCost: created.unitCost,
+              markupPercent,
+              unitPrice,
+            }),
+            total: lineTotal(row.quantity, unitPrice),
+            inventoryPartId: created.id,
+            markupFollowsTiers: false,
+          }
+        })
+      )
+      setAddIndex(null)
+    },
+    [addIndex, setPartItems, defaultMarkupPercent, markupAppliesToInventory, markupTiers]
   )
   const keysRef = useRef<string[]>([])
 
@@ -564,8 +672,10 @@ export function PartsEditor({
                     onToggleTax={togglePartTax}
                     currencyCode={currencyCode}
                     dragEnabled
-                    inventoryParts={inventoryParts}
+                    inventoryParts={suggestions}
                     onSelectSuggestion={handleSelectSuggestion}
+                    onAddToInventory={handleAddToInventory}
+                    canAddToInventory={canAddToInventory}
                     defaultMarkupPercent={defaultMarkupPercent}
                     markupAppliesToInventory={markupAppliesToInventory}
                     markupTiers={markupTiers}
@@ -586,8 +696,10 @@ export function PartsEditor({
                 onToggleTax={togglePartTax}
                 currencyCode={currencyCode}
                 dragEnabled={false}
-                inventoryParts={inventoryParts}
+                inventoryParts={suggestions}
                 onSelectSuggestion={handleSelectSuggestion}
+                onAddToInventory={handleAddToInventory}
+                canAddToInventory={canAddToInventory}
                 defaultMarkupPercent={defaultMarkupPercent}
                 markupAppliesToInventory={markupAppliesToInventory}
                 markupTiers={markupTiers}
@@ -621,6 +733,25 @@ export function PartsEditor({
           <Plus className="mr-1 h-4 w-4" />
           <span className="text-sm">{t('addPart')}</span>
         </button>
+      )}
+
+      {addIndex !== null && partItems[addIndex] && (
+        <AddPartToInventoryDialog
+          open
+          onOpenChange={(open) => {
+            if (!open) setAddIndex(null)
+          }}
+          initial={{
+            name: partItems[addIndex].name,
+            partNumber: partItems[addIndex].partNumber ?? null,
+            category: partItems[addIndex].category ?? null,
+            unit: partItems[addIndex].unit ?? null,
+            unitCost: Number(partItems[addIndex].unitCost) || 0,
+            unitPrice: Number(partItems[addIndex].unitPrice) || 0,
+            quantity: Number(partItems[addIndex].quantity) || 0,
+          }}
+          onCreated={handleInventoryCreated}
+        />
       )}
     </>
   )

@@ -134,6 +134,7 @@ function whereFor(entity: CardEntity, filter: CardFilter, timeZone: string): Con
       }
       return { [field]: cond }
     case 'inventory':
+      if (field === 'supplier') return { vendor: { name: cond } }
       return { [field]: cond }
   }
 }
@@ -315,7 +316,7 @@ export async function runEntityQuery(
           unit: true,
           unitCost: true,
           sellPrice: true,
-          supplier: true,
+          vendor: { select: { name: true } },
         },
         orderBy: { updatedAt: 'desc' },
         take: limit,
@@ -332,7 +333,7 @@ export async function runEntityQuery(
           unit: r.unit,
           unitCost: r.unitCost,
           sellPrice: r.sellPrice,
-          supplier: r.supplier,
+          supplier: r.vendor?.name ?? null,
         },
       }))
     }

@@ -6,23 +6,9 @@ import { useTranslations } from 'next-intl'
 import { useFormatCurrency } from '@/components/currency-settings-context'
 import { Package } from 'lucide-react'
 import { type MarkupTier, resolvePartPrice } from '@/features/inventory/Lib/partPricing'
+import type { PartSuggestion } from '@/features/inventory/Lib/partSuggestions'
 
-/** The subset of an inventory part this picker needs. */
-export interface PartSuggestion {
-  id: string
-  name: string
-  partNumber: string | null
-  barcode?: string | null
-  category?: string | null
-  description?: string | null
-  unit?: string | null
-  unitCost: number
-  sellPrice: number
-  quantity: number
-  /** False for a fee or consumable that is charged but never counted. */
-  trackStock?: boolean
-  tags?: string[]
-}
+export type { PartSuggestion } from '@/features/inventory/Lib/partSuggestions'
 
 const MAX_SUGGESTIONS = 3
 const MIN_QUERY_LENGTH = 2
@@ -56,12 +42,14 @@ function matches(part: PartSuggestion, query: string): boolean {
 }
 
 /**
- * Inline typeahead under a part's Name field.
+ * Inline typeahead under a part's Name (or Part #) field.
  *
  * Free-typing a part name that already exists in stock is the main way a line
  * ends up unlinked, which means the job never deducts inventory. Surfacing the
  * stocked match at the moment of typing makes linking the path of least
  * resistance, rather than something you remember to do via the picker dialog.
+ * Previously used parts that are no longer in stock are offered after those,
+ * so a workshop can see what it billed before without recreating the line.
  *
  * Capped at three: this sits inside a dense editable row, and a longer list
  * would cover the fields below it.
@@ -72,6 +60,8 @@ export function PartNameSuggestions({
   onSelect,
   /** Already linked to stock, so there is nothing to suggest. */
   disabled = false,
+  /** Keep offering an exact name/number match, as a Part # lookup must. */
+  hideWhenExact = true,
   currencyCode,
   defaultMarkupPercent = 0,
   markupAppliesToInventory = false,
@@ -81,6 +71,7 @@ export function PartNameSuggestions({
   parts: PartSuggestion[]
   onSelect: (part: PartSuggestion) => void
   disabled?: boolean
+  hideWhenExact?: boolean
   currencyCode?: string
   /** Same pricing inputs the inventory picker takes, so both agree. */
   defaultMarkupPercent?: number
@@ -97,6 +88,7 @@ export function PartNameSuggestions({
   // panels at once, before anyone touched the keyboard.
   const [dismissed, setDismissed] = useState(() => query.trim().length > 0)
   const previousQuery = useRef(query)
+  const chosenValues = useRef<string[]>([])
   const containerRef = useRef<HTMLDivElement>(null)
 
   const trimmed = query.trim().toLowerCase()
@@ -111,10 +103,17 @@ export function PartNameSuggestions({
 
   // Typing again after dismissing should bring the list back. Compared against
   // the last value rather than run on every render, so the mount pass does not
-  // immediately undo the closed state above.
+  // immediately undo the closed state above. The value the pick itself writes
+  // is not someone typing, so it stays closed too.
   useEffect(() => {
     if (query === previousQuery.current) return
     previousQuery.current = query
+    const next = query.trim().toLowerCase()
+    if (chosenValues.current.includes(next)) {
+      chosenValues.current = []
+      return
+    }
+    chosenValues.current = []
     setDismissed(false)
   }, [query])
 
@@ -136,15 +135,21 @@ export function PartNameSuggestions({
   }, [suggestions.length, dismissed])
 
   // An exact name hit means the row already holds that part; nothing to offer.
-  const alreadyExact = suggestions.length === 1 && suggestions[0].name.toLowerCase() === trimmed
+  const alreadyExact =
+    hideWhenExact && suggestions.length === 1 && suggestions[0].name.toLowerCase() === trimmed
 
   if (dismissed || alreadyExact || suggestions.length === 0) return null
 
   const priceOf = (part: PartSuggestion) =>
-    resolvePartPrice(part, { defaultMarkupPercent, markupAppliesToInventory, markupTiers })
-      .unitPrice
+    part.source === 'history'
+      ? part.sellPrice
+      : resolvePartPrice(part, { defaultMarkupPercent, markupAppliesToInventory, markupTiers })
+          .unitPrice
 
   const choose = (part: PartSuggestion) => {
+    chosenValues.current = [part.name, part.partNumber ?? '']
+      .map((value) => value.trim().toLowerCase())
+      .filter(Boolean)
     onSelect(part)
     setDismissed(true)
   }
@@ -208,7 +213,9 @@ export function PartNameSuggestions({
             {part.unitCost > 0 && priceOf(part) !== part.unitCost && (
               <span className="line-through">{formatCurrency(part.unitCost, currencyCode)}</span>
             )}
-            {part.trackStock === false ? null : part.quantity > 0 ? (
+            {part.source === 'history' ? (
+              <span>{t('suggestions.previouslyUsed')}</span>
+            ) : part.trackStock === false ? null : part.quantity > 0 ? (
               <span>
                 {t('suggestions.inStock', { quantity: formatQuantity(part.quantity, part.unit) })}
               </span>

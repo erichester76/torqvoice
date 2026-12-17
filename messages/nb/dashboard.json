@@ -131,7 +131,8 @@
     "viewQuote": "Vis tilbud",
     "view": "Vis",
     "noData": "Ingen kundesvar.",
-    "dismissAriaLabel": "Avvis svar"
+    "dismissAriaLabel": "Avvis svar",
+    "convertFailed": "Could not convert the quote."
   },
   "recentCompleted": {
     "title": "Nylig fullført",

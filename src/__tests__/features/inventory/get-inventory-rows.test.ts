@@ -20,7 +20,7 @@ type Part = {
   quantity: number
   unitCost: number
   sellPrice: number
-  supplier: string | null
+  vendor: { name: string } | null
   location: string | null
   updatedAt: Date
   tags: string[]
@@ -77,7 +77,7 @@ function makeParts(organizationId: string, howMany: number, prefix: string): Par
     quantity: i % 9,
     unitCost: (i % 6) * 12.5,
     sellPrice: (i % 8) * 20,
-    supplier: i % 4 === 0 ? null : ['Mekonomen', 'Bilxtra'][i % 2],
+    vendor: i % 4 === 0 ? null : { name: ['Mekonomen', 'Bilxtra'][i % 2] },
     location: i % 7 === 0 ? null : `Shelf ${i % 5}`,
     updatedAt: new Date(Date.UTC(2026, 9, 1 + (i % 13), 8)),
     tags: i % 10 === 0 ? ['Hilux'] : [],
@@ -155,6 +155,17 @@ describe('the inventory list, batch by batch', () => {
   it('keeps to what the search finds', async () => {
     const { ids } = await walk({ search: 'oil', sortBy: 'name' })
     expect(ids).toHaveLength(live().filter((p) => p.name === 'Oil filter').length)
+  })
+
+  it('finds parts by vendor name and narrows to the workshop’s vendors', async () => {
+    const { ids } = await walk({ search: 'mekonomen', sortBy: 'name' })
+    expect(ids.sort()).toEqual(
+      live()
+        .filter((p) => p.vendor?.name === 'Mekonomen')
+        .map((p) => p.id)
+        .sort()
+    )
+    expect(ids.length).toBeGreaterThan(0)
   })
 
   it('never shows another workshop’s parts', async () => {

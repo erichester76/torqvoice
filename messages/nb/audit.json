@@ -237,7 +237,15 @@
     "platform_grantSuperAdmin": "Ga superadmin",
     "platform_revokeSuperAdmin": "Fjernet superadmin",
     "service_cancel": "Kansellert faktura",
-    "customer_attachSender": "La til avsender under kunde"
+    "customer_attachSender": "La til avsender under kunde",
+    "vendor_create": "Created Vendor",
+    "vendor_update": "Updated Vendor",
+    "vendor_delete": "Deleted Vendor",
+    "purchase_order_create": "Created Purchase Order",
+    "purchase_order_update": "Updated Purchase Order",
+    "purchase_order_status": "Changed Purchase Order Status",
+    "purchase_order_cancel": "Cancelled Purchase Order",
+    "purchase_order_receive": "Received Purchase Order"
   },
   "summary": {
     "auth_twoFactorEnabled": "Slo på tofaktorinnlogging",
@@ -436,6 +444,14 @@
     "service_cancelRefund": "Kansellerte faktura {ref} og registrerte en refusjon på {amount}",
     "einvoice_send": "Sendte fakturaen som e-faktura",
     "einvoice_resend": "Sendte en e-faktura på nytt",
-    "customer_attachSender": "La til {from} under kunde {name}"
+    "customer_attachSender": "La til {from} under kunde {name}",
+    "vendor_create": "Created vendor \"{name}\"",
+    "vendor_update": "Updated vendor {id}",
+    "vendor_delete": "Deleted vendor \"{name}\"",
+    "purchase_order_create": "Created purchase order {ref}",
+    "purchase_order_update": "Updated purchase order {ref}",
+    "purchase_order_status": "Marked purchase order {ref} as {status}",
+    "purchase_order_cancel": "Cancelled purchase order {ref}",
+    "purchase_order_receive": "Received stock on purchase order {ref}"
   }
 }

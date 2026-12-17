@@ -163,7 +163,8 @@
     "outOfStock": "Nėra sandėlyje",
     "onBackorder": "Užsakoma ({count})",
     "nameMissingHint": "Eilutės be dalies pavadinimo neišsaugomos.",
-    "fitsVehicleFirst": "Dalys su žymomis {vehicle} rodomos pirmiausia."
+    "fitsVehicleFirst": "Dalys su žymomis {vehicle} rodomos pirmiausia.",
+    "addToInventory": "Add to inventory"
   },
   "labor": {
     "title": "Darbai ir paslaugos",

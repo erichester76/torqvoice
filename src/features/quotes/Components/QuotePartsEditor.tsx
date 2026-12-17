@@ -4,7 +4,7 @@ import { memo, useCallback, useId, useMemo, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
-import { Package, Plus, Trash2 } from 'lucide-react'
+import { Package, PackagePlus, Plus, Trash2 } from 'lucide-react'
 import { useFormatCurrency } from '@/components/currency-settings-context'
 import { LineTaxToggle } from '@/features/settings/Components/LineTaxToggle'
 import { useLineTax } from '@/features/settings/Components/LineTaxContext'
@@ -21,6 +21,15 @@ import {
   PartNameSuggestions,
   type PartSuggestion,
 } from '@/features/inventory/Components/PartNameSuggestions'
+import {
+  AddPartToInventoryDialog,
+  type LinkedInventoryPart,
+} from '@/features/inventory/Components/AddPartToInventoryDialog'
+import {
+  mergePartSuggestions,
+  NO_PREVIOUS_PARTS,
+  type PreviousPart,
+} from '@/features/inventory/Lib/partSuggestions'
 import {
   lineTotal,
   markupFromCostAndPrice,
@@ -42,6 +51,9 @@ const QuotePartRow = memo(function QuotePartRow({
   tExcludeFromTotal,
   inventoryParts,
   onSelectSuggestion,
+  onAddToInventory,
+  canAddToInventory,
+  tAddToInventory,
   categoryListId,
   partsPricing,
 }: {
@@ -61,6 +73,9 @@ const QuotePartRow = memo(function QuotePartRow({
   onDelete: (index: number) => void
   inventoryParts: PartSuggestion[]
   onSelectSuggestion: (index: number, part: PartSuggestion) => void
+  onAddToInventory: (index: number) => void
+  canAddToInventory: boolean
+  tAddToInventory: string
   tPartNumber: string
   tNamePlaceholder: string
   tDeleteRow: string
@@ -88,11 +103,24 @@ const QuotePartRow = memo(function QuotePartRow({
       className={`grid grid-cols-2 gap-2 sm:grid-cols-[1fr_2fr_0.6fr_0.9fr_0.7fr_0.9fr_0.9fr_auto] ${part.excluded ? 'line-through opacity-50' : ''}`}
     >
       <div className="flex flex-col gap-1">
-        <Input
-          placeholder={tPartNumber}
-          value={part.partNumber ?? ''}
-          onChange={(e) => onUpdate(index, 'partNumber', e.target.value)}
-        />
+        <div className="relative">
+          <Input
+            placeholder={tPartNumber}
+            value={part.partNumber ?? ''}
+            onChange={(e) => onUpdate(index, 'partNumber', e.target.value)}
+          />
+          <PartNameSuggestions
+            query={part.partNumber ?? ''}
+            parts={inventoryParts}
+            disabled={!!part.inventoryPartId}
+            hideWhenExact={false}
+            currencyCode={currencyCode}
+            defaultMarkupPercent={partsPricing.defaultMarkupPercent}
+            markupAppliesToInventory={partsPricing.markupAppliesToInventory}
+            markupTiers={partsPricing.markupTiers}
+            onSelect={(picked) => onSelectSuggestion(index, picked)}
+          />
+        </div>
         {/* The category decides which group the line prints under on a sheet
             that groups its parts. A stocked part brings its own; a typed line
             can be given one here. */}
@@ -212,6 +240,19 @@ const QuotePartRow = memo(function QuotePartRow({
           title={tExcludeFromTotal}
           aria-label={tExcludeFromTotal}
         />
+        {canAddToInventory && !part.inventoryPartId && part.name.trim() && (
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            className="h-9 w-9 text-muted-foreground hover:text-foreground"
+            onClick={() => onAddToInventory(index)}
+            aria-label={tAddToInventory}
+            title={tAddToInventory}
+          >
+            <PackagePlus className="h-4 w-4" />
+          </Button>
+        )}
         <Button
           type="button"
           variant="ghost"
@@ -243,6 +284,10 @@ interface QuotePartsEditorProps {
   onAdd: () => void
   onAddBulk?: (items: QuotePartInput[]) => void
   inventoryParts?: InventoryPartOption[]
+  /** Parts billed before on work orders or quotes, offered beside stock. */
+  previousParts?: PreviousPart[]
+  /** Whether the viewer may add an unlinked line to inventory. */
+  canAddToInventory?: boolean
   /** The quote's vehicle, so stock tagged for it is listed first. */
   vehicle?: FitVehicle | null
   /** The workshop's parts markup, so stock is priced as on a work order. */
@@ -263,47 +308,80 @@ export const QuotePartsEditor = memo(function QuotePartsEditor({
   onAdd,
   onAddBulk,
   inventoryParts = [],
+  previousParts = NO_PREVIOUS_PARTS,
+  canAddToInventory = false,
   vehicle,
   partsPricing = NO_PARTS_PRICING,
   t,
 }: QuotePartsEditorProps) {
   const formatCurrency = useFormatCurrency()
   const [pickerOpen, setPickerOpen] = useState(false)
+  const [addIndex, setAddIndex] = useState<number | null>(null)
   const canPickFromStock = inventoryParts.length > 0 && !!onAddBulk
+  const suggestions = useMemo(
+    () => mergePartSuggestions(inventoryParts, previousParts),
+    [inventoryParts, previousParts]
+  )
   const categoryListId = useId()
   // The categories the stock already uses, offered as the line is typed, so a
   // free-text part lands in the same group as the stocked ones.
   const categories = useMemo(
     () =>
-      [
-        ...new Set(inventoryParts.map((p) => p.category?.trim()).filter(Boolean)),
-      ].sort() as string[],
-    [inventoryParts]
+      [...new Set(suggestions.map((p) => p.category?.trim()).filter(Boolean))].sort() as string[],
+    [suggestions]
   )
 
-  // Applying a suggestion touches five fields. onUpdate handles one at a time,
-  // so call it per field rather than leaving the row half-populated; the
-  // inventory link is what makes the job deduct stock on conversion.
-  const handleSelectSuggestion = useCallback(
+  const applySuggestion = useCallback(
     (index: number, picked: PartSuggestion) => {
       const current = partItems[index]
       // Derive from the row's own quantity so the line still satisfies
       // total === quantity * unitPrice. Defaulting an empty or zero quantity
       // to 1 would bill a total the row's own fields do not add up to.
       const quantity = parseQuantity(current?.quantity)
-      const { unitPrice } = resolvePartPrice(picked, partsPricing)
       const unitCost = Number(picked.unitCost) || 0
+      const fromHistory = picked.source === 'history'
+      const unitPrice = fromHistory
+        ? Number(picked.sellPrice) || 0
+        : resolvePartPrice(picked, partsPricing).unitPrice
+      const markupPercent =
+        fromHistory && picked.markupPercent !== undefined
+          ? picked.markupPercent
+          : markupFromCostAndPrice(unitCost, unitPrice)
       onUpdate(index, 'name', picked.name)
       onUpdate(index, 'partNumber', picked.partNumber ?? '')
       onUpdate(index, 'unit', picked.unit ?? null)
       onUpdate(index, 'category', picked.category ?? null)
       onUpdate(index, 'unitCost', unitCost)
-      onUpdate(index, 'markupPercent', markupFromCostAndPrice(unitCost, unitPrice))
+      onUpdate(index, 'markupPercent', markupPercent)
       onUpdate(index, 'unitPrice', unitPrice)
       onUpdate(index, 'total', lineTotal(quantity, unitPrice))
-      onUpdate(index, 'inventoryPartId', picked.id)
+      // A previously used part is not stock, so it must not carry the
+      // synthetic suggestion id into the save as an inventory link.
+      onUpdate(index, 'inventoryPartId', fromHistory ? null : picked.id)
     },
     [onUpdate, partItems, partsPricing]
+  )
+
+  const handleAddToInventory = useCallback((index: number) => setAddIndex(index), [])
+  const handleInventoryCreated = useCallback(
+    (created: LinkedInventoryPart) => {
+      if (addIndex === null) return
+      const current = partItems[addIndex]
+      const quantity = parseQuantity(current?.quantity)
+      const unitCost = Number(created.unitCost) || 0
+      const { unitPrice, markupPercent } = resolvePartPrice(created, partsPricing)
+      onUpdate(addIndex, 'name', created.name)
+      onUpdate(addIndex, 'partNumber', created.partNumber ?? '')
+      onUpdate(addIndex, 'unit', created.unit ?? null)
+      onUpdate(addIndex, 'category', created.category ?? null)
+      onUpdate(addIndex, 'unitCost', unitCost)
+      onUpdate(addIndex, 'markupPercent', markupPercent)
+      onUpdate(addIndex, 'unitPrice', unitPrice)
+      onUpdate(addIndex, 'total', lineTotal(quantity, unitPrice))
+      onUpdate(addIndex, 'inventoryPartId', created.id)
+      setAddIndex(null)
+    },
+    [addIndex, onUpdate, partItems, partsPricing]
   )
 
   return (
@@ -352,8 +430,11 @@ export const QuotePartsEditor = memo(function QuotePartsEditor({
                 currencyCode={currencyCode}
                 onUpdate={onUpdate}
                 onDelete={deleteLine}
-                inventoryParts={inventoryParts}
-                onSelectSuggestion={handleSelectSuggestion}
+                inventoryParts={suggestions}
+                onSelectSuggestion={applySuggestion}
+                onAddToInventory={handleAddToInventory}
+                canAddToInventory={canAddToInventory}
+                tAddToInventory={t('parts.addToInventory')}
                 tPartNumber={t('parts.partNumber')}
                 tCategory={t('parts.category')}
                 categoryListId={categoryListId}
@@ -425,6 +506,24 @@ export const QuotePartsEditor = memo(function QuotePartsEditor({
           <Plus className="mr-1 h-4 w-4" />
           <span className="text-sm">{t('parts.addPart')}</span>
         </button>
+      )}
+      {addIndex !== null && partItems[addIndex] && (
+        <AddPartToInventoryDialog
+          open
+          onOpenChange={(open) => {
+            if (!open) setAddIndex(null)
+          }}
+          initial={{
+            name: partItems[addIndex].name,
+            partNumber: partItems[addIndex].partNumber ?? null,
+            category: partItems[addIndex].category ?? null,
+            unit: partItems[addIndex].unit ?? null,
+            unitCost: Number(partItems[addIndex].unitCost) || 0,
+            unitPrice: Number(partItems[addIndex].unitPrice) || 0,
+            quantity: Number(partItems[addIndex].quantity) || 0,
+          }}
+          onCreated={handleInventoryCreated}
+        />
       )}
     </div>
   )

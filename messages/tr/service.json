@@ -163,7 +163,8 @@
     "outOfStock": "Stokta yok",
     "onBackorder": "Ön siparişte ({count})",
     "nameMissingHint": "Parça adı olmayan satırlar kaydedilmez.",
-    "fitsVehicleFirst": "{vehicle} için etiketlenmiş parçalar önce listelenir."
+    "fitsVehicleFirst": "{vehicle} için etiketlenmiş parçalar önce listelenir.",
+    "addToInventory": "Add to inventory"
   },
   "labor": {
     "title": "İşçilik",

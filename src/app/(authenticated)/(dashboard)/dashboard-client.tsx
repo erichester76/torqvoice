@@ -77,7 +77,7 @@ import { acknowledgeQuoteResponse } from '@/features/quotes/Actions/quoteRespons
 import { markNotificationRead } from '@/features/notifications/Actions/notificationActions'
 import { useNotificationStore } from '@/features/notifications/store/notificationStore'
 import { toast } from 'sonner'
-import { convertQuoteToServiceRecord, createQuote } from '@/features/quotes/Actions/quoteActions'
+import { createQuote } from '@/features/quotes/Actions/quoteActions'
 import type { ReactNode } from 'react'
 import { DashboardGrid } from '@/features/dashboard/Components/DashboardGrid'
 import {
@@ -107,6 +107,7 @@ import { ServiceRequestFiles } from '@/features/portal/Components/ServiceRequest
 import type { RequestTextParts } from '@/features/portal/Lib/requestText'
 import { typedVehicleOf } from '@/features/quotes/Lib/typedVehicle'
 import { ConvertTypedQuoteDialog } from '@/features/quotes/Components/ConvertTypedQuoteDialog'
+import { ConvertAcceptedQuoteButton } from '@/features/quotes/Components/ConvertAcceptedQuoteButton'
 import { vehicleName } from '@/lib/vehicle-name'
 
 interface ServiceItem {
@@ -1567,30 +1568,18 @@ export function DashboardClient({
                             </Badge>
                           )}
                           {resp.status === 'accepted' &&
-                            (resp.vehicleId || typedVehicleOf(resp)) && (
+                            (resp.vehicleId || typedVehicleOf(resp)) &&
+                            (resp.vehicleId ? (
+                              <ConvertAcceptedQuoteButton
+                                quoteId={resp.id}
+                                vehicleId={resp.vehicleId}
+                              />
+                            ) : (
                               <Button
                                 variant="outline"
                                 size="sm"
                                 className="h-7 text-xs"
-                                onClick={() => {
-                                  // A work order needs a saved vehicle: asked
-                                  // for one that is only on the quote.
-                                  if (!resp.vehicleId) {
-                                    setConvertingResponse(resp)
-                                    return
-                                  }
-                                  startTransition(async () => {
-                                    const result = await convertQuoteToServiceRecord(
-                                      resp.id,
-                                      resp.vehicleId!
-                                    )
-                                    if (result.success && result.data) {
-                                      router.push(
-                                        `/vehicles/${resp.vehicleId}/service/${result.data.id}`
-                                      )
-                                    }
-                                  })
-                                }}
+                                onClick={() => setConvertingResponse(resp)}
                               >
                                 <ArrowRight className="mr-1 h-3 w-3" />
                                 <span className="hidden sm:inline">
@@ -1598,7 +1587,7 @@ export function DashboardClient({
                                 </span>
                                 <span className="sm:hidden">{t('quoteResponses.convert')}</span>
                               </Button>
-                            )}
+                            ))}
                           <Button
                             variant="outline"
                             size="sm"

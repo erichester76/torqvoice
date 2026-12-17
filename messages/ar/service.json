@@ -163,7 +163,8 @@
     "outOfStock": "نفد من المخزون",
     "onBackorder": "محجوز للطلب ({count})",
     "nameMissingHint": "الأسطر التي لا تحتوي على اسم قطعة لا تُحفظ.",
-    "fitsVehicleFirst": "القطع المخصصة لـ {vehicle} تُعرض أولاً."
+    "fitsVehicleFirst": "القطع المخصصة لـ {vehicle} تُعرض أولاً.",
+    "addToInventory": "Add to inventory"
   },
   "labor": {
     "title": "العمالة والخدمات",

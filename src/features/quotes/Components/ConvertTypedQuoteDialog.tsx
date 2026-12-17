@@ -26,6 +26,8 @@ import { convertQuoteWithTypedVehicle } from '../Actions/convertTypedQuote'
 import { findSavedVehicle, type SavedVehicleMatch } from '../Actions/findSavedVehicle'
 import { missingToSave, type TypedVehicle } from '../Lib/typedVehicle'
 import { ConvertTargetChoice } from './ConvertTargetChoice'
+import { PurchaseOrderReviewDialog } from './PurchaseOrderReviewDialog'
+import { usePurchaseOrderReview } from './usePurchaseOrderReview'
 import { useTypedVehicleText } from './TypedVehicleFields'
 import { useConvertTargets } from './useConvertTargets'
 import { VehicleCombobox } from './VehicleCombobox'
@@ -99,6 +101,7 @@ function ConvertTypedQuote({
   const [fill, setFill] = useState({ year: '', make: '', model: '' })
   const [errors, setErrors] = useState<Partial<Record<'year' | 'make' | 'model', string>>>({})
   const [converting, setConverting] = useState(false)
+  const review = usePurchaseOrderReview({ quoteId })
 
   const { licensePlate, vin } = vehicle
   const customerId = customer?.id
@@ -163,53 +166,56 @@ function ConvertTypedQuote({
 
   const convert = async () => {
     if (choice === 'save' && !checkFill()) return
-    setConverting(true)
-    // Stays busy once it went through: the page is already on its way to the job.
-    let done = false
-    try {
-      if (saveFirst && !(await saveFirst())) return
-      const result = await convertQuoteWithTypedVehicle({
-        quoteId,
-        vehicle:
-          choice === 'save'
+    await review.begin(async (purchaseOrders) => {
+      setConverting(true)
+      // Stays busy once it went through: the page is already on its way to the job.
+      let done = false
+      try {
+        if (saveFirst && !(await saveFirst())) return
+        const result = await convertQuoteWithTypedVehicle({
+          quoteId,
+          vehicle:
+            choice === 'save'
+              ? {
+                  kind: 'save',
+                  ...Object.fromEntries(missing.map((field) => [field, fill[field].trim()])),
+                }
+              : { kind: 'saved', vehicleId },
+          ...(addToExisting
             ? {
-                kind: 'save',
-                ...Object.fromEntries(missing.map((field) => [field, fill[field].trim()])),
+                workOrder: {
+                  id: targets.convertTargetId,
+                  resolutions: targets.convertResolutions,
+                },
               }
-            : { kind: 'saved', vehicleId },
-        ...(addToExisting
-          ? {
-              workOrder: {
-                id: targets.convertTargetId,
-                resolutions: targets.convertResolutions,
-              },
-            }
-          : {}),
-      })
-      if (!result.success || !('data' in result) || !result.data) {
-        if (handleGated(result)) return
-        toast.error(
-          'forbidden' in result && result.forbidden && choice === 'save'
-            ? text('cannotSave')
-            : result.error || t('page.failedConvert')
-        )
-        return
-      }
-      // The job kept its own Reference / PO over the quote's: said, with both.
-      const kept = result.data.referenceKept
-      if (kept) {
-        toast.info(t('page.convertReferenceKept', { job: kept.job, quote: kept.quote }), {
-          duration: 15000,
+            : {}),
+          ...(purchaseOrders.length > 0 ? { purchaseOrders } : {}),
         })
+        if (!result.success || !('data' in result) || !result.data) {
+          if (handleGated(result)) return
+          toast.error(
+            'forbidden' in result && result.forbidden && choice === 'save'
+              ? text('cannotSave')
+              : result.error || t('page.failedConvert')
+          )
+          return
+        }
+        // The job kept its own Reference / PO over the quote's: said, with both.
+        const kept = result.data.referenceKept
+        if (kept) {
+          toast.info(t('page.convertReferenceKept', { job: kept.job, quote: kept.quote }), {
+            duration: 15000,
+          })
+        }
+        done = true
+        router.push(`/vehicles/${result.data.vehicleId}/service/${result.data.id}`)
+        router.refresh()
+      } catch {
+        toast.error(t('page.failedConvert'))
+      } finally {
+        if (!done) setConverting(false)
       }
-      done = true
-      router.push(`/vehicles/${result.data.vehicleId}/service/${result.data.id}`)
-      router.refresh()
-    } catch {
-      toast.error(t('page.failedConvert'))
-    } finally {
-      if (!done) setConverting(false)
-    }
+    })
   }
 
   const named = (name: string, plate: string | null) => (
@@ -366,13 +372,23 @@ function ConvertTypedQuote({
         <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
           {t('page.cancel')}
         </Button>
-        <Button type="button" onClick={convert} disabled={converting || !ready}>
-          {converting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+        <Button type="button" onClick={convert} disabled={converting || review.checking || !ready}>
+          {(converting || review.checking) && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
           {choice === 'save'
             ? text('saveAndConvert')
             : t(addToExisting ? 'page.convertAdd' : 'page.convert')}
         </Button>
       </DialogFooter>
+      <PurchaseOrderReviewDialog
+        open={review.open}
+        onOpenChange={(open) => {
+          if (!open) review.cancel()
+        }}
+        suggestions={review.suggestions}
+        vendors={review.vendors}
+        confirming={review.confirming}
+        onConfirm={(items) => void review.confirm(items)}
+      />
     </>
   )
 }
