@@ -7,7 +7,7 @@
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-const { db, email } = vi.hoisted(() => ({
+const { db, email, emailChannelState } = vi.hoisted(() => ({
   db: {
     organization: { findUnique: vi.fn(), updateMany: vi.fn() },
     emailMessage: { create: vi.fn() },
@@ -15,11 +15,14 @@ const { db, email } = vi.hoisted(() => ({
   email: {
     usesPlatformMail: vi.fn(async () => true),
     platformFromAddressAs: vi.fn(async (name: string) => `"${name}" <post@torqvoice.com>`),
+    getOrgFromAddress: vi.fn(async () => 'Bergen Auto <post@bergen.example>'),
   },
+  emailChannelState: vi.fn(async () => 'off'),
 }))
 vi.mock('@/lib/db', () => ({ db }))
 vi.mock('@/lib/email', () => email)
 vi.mock('@/lib/cloud-instance', () => ({ isCloudInstance: vi.fn(() => true) }))
+vi.mock('@/features/messaging/Lib/emailChannel.server', () => ({ emailChannelState }))
 
 import { isCloudInstance } from '@/lib/cloud-instance'
 import { prepareCustomerMail } from '@/features/messaging/Lib/outboundMail.server'
@@ -35,6 +38,7 @@ beforeEach(() => {
   vi.stubEnv('INBOUND_MAIL_TOPIC_ARN', 'arn:aws:sns:eu-west-1:123456789012:inbound')
   vi.mocked(isCloudInstance).mockReturnValue(true)
   email.usesPlatformMail.mockResolvedValue(true)
+  emailChannelState.mockResolvedValue('off')
   db.organization.findUnique.mockResolvedValue({ name: 'EF Moto', replyMailToken: TOKEN })
   db.emailMessage.create.mockResolvedValue({ id: 'em_1' })
 })
@@ -107,10 +111,57 @@ describe('prepareCustomerMail', () => {
     expect(await prepareCustomerMail('org_1', 'kari@example.com', { kind: 'message' })).toBeNull()
   })
 
-  it('does nothing for a workshop with its own mail vendor', async () => {
+  it('does nothing for a workshop with its own mail vendor and no inbox', async () => {
     email.usesPlatformMail.mockResolvedValue(false)
     expect(await prepareCustomerMail('org_1', 'kari@example.com', { kind: 'message' })).toBeNull()
     expect(db.organization.findUnique).not.toHaveBeenCalled()
+  })
+
+  it('records a sent reply on a self-hosted workshop whose inbound mailbox is connected', async () => {
+    vi.mocked(isCloudInstance).mockReturnValue(false)
+    emailChannelState.mockResolvedValue('active')
+
+    const prepared = await prepareCustomerMail('org_1', 'Kari <Kari@Example.com>', {
+      customerId: 'cust_1',
+      kind: 'message',
+      inReplyTo: 'abc@mail.example.com',
+      references: ['abc@mail.example.com'],
+    })
+    expect(prepared).not.toBeNull()
+    // The workshop's own address: there is no platform reply address to point at.
+    expect(prepared?.headers.from).toBe('Bergen Auto <post@bergen.example>')
+    expect(prepared?.headers.replyTo).toBeUndefined()
+    expect(prepared?.headers.inReplyTo).toBe('abc@mail.example.com')
+    expect(prepared?.headers.messageId).toMatch(/@bergen\.example$/)
+    expect(prepared?.headers.references).toEqual([
+      'abc@mail.example.com',
+      prepared?.headers.messageId,
+    ])
+
+    await prepared?.record({ status: 'sent', subject: 'Re: Hello', body: 'Hi there' })
+    expect(db.emailMessage.create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({
+          direction: 'outbound',
+          kind: 'message',
+          address: 'kari@example.com',
+          subject: 'Re: Hello',
+          body: 'Hi there',
+          messageId: prepared?.headers.messageId,
+          status: 'sent',
+          organizationId: 'org_1',
+          customerId: 'cust_1',
+        }),
+      })
+    )
+    // A connected mailbox is enough; no platform workshop lookup is needed.
+    expect(db.organization.findUnique).not.toHaveBeenCalled()
+  })
+
+  it('records nothing when a self-hosted workshop has no inbox connected', async () => {
+    vi.mocked(isCloudInstance).mockReturnValue(false)
+    emailChannelState.mockResolvedValue('off')
+    expect(await prepareCustomerMail('org_1', 'kari@example.com', { kind: 'message' })).toBeNull()
   })
 })
 

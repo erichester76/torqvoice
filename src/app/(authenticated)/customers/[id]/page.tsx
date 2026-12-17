@@ -13,6 +13,10 @@ import { getFeatures } from '@/lib/features'
 import { isAiConfigured } from '@/features/integrations/Lib/ai'
 import { getOrgTelegramBotUsername } from '@/lib/telegram'
 import { channelEnabled } from '@/features/integrations/Lib/messaging'
+import {
+  type EmailChannelState,
+  emailChannelState,
+} from '@/features/messaging/Lib/emailChannel.server'
 import { CustomerDetailClient } from './customer-detail-client'
 import { splitRequestText } from '@/features/portal/Lib/requestText'
 import { PageHeader } from '@/components/page-header'
@@ -81,10 +85,17 @@ export default async function CustomerDetailPage({ params }: { params: Promise<{
     chatId: string
   }[] = []
   let telegramNextCursor: string | null = null
+  let emailState: EmailChannelState = 'off'
 
   if (layoutData.status === 'ok') {
     const features = await getFeatures(layoutData.organizationId)
     smsEnabled = features.sms
+    // Whether the workshop has an email conversation at all: an inbound
+    // mailbox (IMAP) connected, or the cloud reply address. The tab itself
+    // also needs the customer's address.
+    emailState = await emailChannelState(layoutData.organizationId).catch(
+      (): EmailChannelState => 'off'
+    )
     // Ask AI needs a vendor connected in the catalog; a failed lookup means
     // no button, nothing more.
     aiEnabled = features.ai && (await isAiConfigured(layoutData.organizationId).catch(() => false))
@@ -154,6 +165,7 @@ export default async function CustomerDetailPage({ params }: { params: Promise<{
           messengerLastInboundAt={messengerLastInboundAt}
           telegramEnabled={telegramEnabled}
           whatsappEnabled={whatsappEnabled}
+          emailState={emailState}
           telegramBotUsername={telegramBotUsername}
           telegramMessages={telegramMessages}
           telegramNextCursor={telegramNextCursor}

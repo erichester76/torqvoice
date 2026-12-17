@@ -70,6 +70,8 @@ import { Textarea } from '@/components/ui/textarea'
 import { SmsConversation } from '@/features/sms/Components/SmsConversation'
 import { WhatsappConversation } from '@/features/whatsapp/Components/WhatsappConversation'
 import { TelegramConversation } from '@/features/telegram/Components/TelegramConversation'
+import { EmailConversation } from '@/features/messaging/Components/EmailConversation'
+import type { EmailChannelState } from '@/features/messaging/Actions/inboxActions'
 import { CustomerForm } from '@/features/customers/Components/CustomerForm'
 import { EInvoiceCustomerBadge } from '@/features/einvoice/Components/EInvoiceCustomerBadge'
 import { VehicleForm } from '@/features/vehicles/Components/VehicleForm'
@@ -204,6 +206,7 @@ export function CustomerDetailClient({
   telegramMessages = [],
   telegramNextCursor = null,
   telegramChatId = null,
+  emailState = 'off',
   invoices = [],
   quotes = [],
   canReadInvoices = false,
@@ -233,6 +236,8 @@ export function CustomerDetailClient({
   }[]
   telegramNextCursor?: string | null
   telegramChatId?: string | null
+  /** Whether the workshop has an email conversation at all; the tab also needs an address. */
+  emailState?: EmailChannelState
   invoices?: InvoiceRow[]
   quotes?: QuoteRow[]
   canReadInvoices?: boolean
@@ -264,6 +269,8 @@ export function CustomerDetailClient({
     (messengerEnabled || smsEnabled) &&
     (Boolean(customer.messengerPsid) || messengerMessages.length > 0)
 
+  const showEmailTab = emailState !== 'off' && Boolean(customer.email)
+
   const tabParam = searchParams.get('tab')
   const activeTab =
     tabParam === 'sms' && smsEnabled
@@ -274,15 +281,17 @@ export function CustomerDetailClient({
           ? 'telegram'
           : tabParam === 'messenger' && showMessengerTab
             ? 'messenger'
-            : tabParam === 'messages' && smsEnabled
-              ? 'sms'
-              : tabParam === 'requests'
-                ? 'requests'
-                : tabParam === 'invoices' && canReadInvoices
-                  ? 'invoices'
-                  : tabParam === 'quotes' && canReadQuotes
-                    ? 'quotes'
-                    : 'vehicles'
+            : tabParam === 'email' && showEmailTab
+              ? 'email'
+              : tabParam === 'messages' && smsEnabled
+                ? 'sms'
+                : tabParam === 'requests'
+                  ? 'requests'
+                  : tabParam === 'invoices' && canReadInvoices
+                    ? 'invoices'
+                    : tabParam === 'quotes' && canReadQuotes
+                      ? 'quotes'
+                      : 'vehicles'
 
   const replaceParams = useCallback(
     (updates: Record<string, string | undefined>) => {
@@ -309,6 +318,7 @@ export function CustomerDetailClient({
       | 'whatsapp'
       | 'telegram'
       | 'messenger'
+      | 'email'
       | 'requests'
   ) => {
     // The sort carries over between invoices and quotes — the columns are the
@@ -642,6 +652,21 @@ export function CustomerDetailClient({
               {t('tabs.messenger')}
             </button>
           )}
+          {showEmailTab && (
+            <button
+              type="button"
+              onClick={() => setActiveTab('email')}
+              className={cn(
+                'flex items-center gap-2 px-4 py-2.5 text-sm font-medium border-b-2 -mb-px transition-colors',
+                activeTab === 'email'
+                  ? 'border-primary text-primary'
+                  : 'border-transparent text-muted-foreground hover:text-foreground'
+              )}
+            >
+              <Mail className="h-4 w-4" />
+              {t('tabs.email')}
+            </button>
+          )}
           {(customer.serviceRequests?.length ?? 0) > 0 && (
             <button
               type="button"
@@ -853,6 +878,23 @@ export function CustomerDetailClient({
                 initialNextCursor={messengerNextCursor}
                 initialLastInboundAt={messengerLastInboundAt}
                 transport="messenger"
+              />
+            </CardContent>
+          </Card>
+        )}
+
+        {activeTab === 'email' && showEmailTab && (
+          <Card>
+            <CardContent className="p-0">
+              <EmailConversation
+                thread={{
+                  key: customer.id,
+                  customerId: customer.id,
+                  name: customer.name,
+                  address: customer.email ?? '',
+                }}
+                emailState={emailState}
+                className="h-[500px]"
               />
             </CardContent>
           </Card>
