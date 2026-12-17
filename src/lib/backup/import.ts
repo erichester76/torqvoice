@@ -741,7 +741,9 @@ export async function restoreBackup(
             tx.equipmentItem
               .deleteMany({ where: { organizationId } })
               .then(() => tx.equipmentType.deleteMany({ where: { organizationId } })),
+          PurchaseOrder: () => tx.purchaseOrder.deleteMany({ where: { organizationId } }),
           InventoryPart: () => tx.inventoryPart.deleteMany({ where: { organizationId } }),
+          Vendor: () => tx.vendor.deleteMany({ where: { organizationId } }),
           Technician: () => tx.technician.deleteMany({ where: { organizationId } }),
           WorkBay: () => tx.workBay.deleteMany({ where: { organizationId } }),
           WorkshopClosure: () => tx.workshopClosure.deleteMany({ where: { organizationId } }),
@@ -1181,8 +1183,113 @@ export async function restoreBackup(
           }
         }
 
+        // 4d. Insert vendors. A backup from before vendors existed carries
+        // the old free-text supplier columns on its parts: turn each distinct
+        // supplier into a vendor record and point those parts at it.
+        const legacyVendors = new Map<
+          string,
+          {
+            id: string
+            name: string
+            phone: string | null
+            email: string | null
+            website: string | null
+          }
+        >()
+        for (const p of (data.inventoryParts as Record<string, unknown>[] | undefined) ?? []) {
+          const name = typeof p.supplier === 'string' ? p.supplier.trim() : ''
+          if (!name) continue
+          const key = name.toLowerCase()
+          if (!legacyVendors.has(key)) {
+            legacyVendors.set(key, {
+              id: randomUUID(),
+              name,
+              phone: (p.supplierPhone as string) || null,
+              email: (p.supplierEmail as string) || null,
+              website: (p.supplierUrl as string) || null,
+            })
+          }
+        }
+        const vendorsByName = new Map<string, string>()
+        const vendorRows = ((data.vendors as Record<string, unknown>[] | undefined) ?? []).filter(
+          (v) => typeof v.id === 'string' && typeof v.name === 'string' && v.name.trim()
+        )
+        if (vendorRows.length > 0) {
+          await tx.vendor.createMany({
+            data: vendorRows.map((v) => ({
+              id: v.id as string,
+              name: (v.name as string).trim(),
+              contactName: (v.contactName as string) || null,
+              phone: (v.phone as string) || null,
+              email: (v.email as string) || null,
+              address: (v.address as string) || null,
+              website: (v.website as string) || null,
+              notes: (v.notes as string) || null,
+              isArchived: v.isArchived === true,
+              createdAt: toSafeDate(v.createdAt as string),
+              updatedAt: toSafeDate(v.updatedAt as string),
+              organizationId: ctx.organizationId,
+            })),
+          })
+          for (const v of vendorRows)
+            vendorsByName.set((v.name as string).trim().toLowerCase(), v.id as string)
+        }
+        const legacyVendorByKey = new Map<string, string>()
+        const newLegacyVendors = []
+        for (const [key, vendor] of legacyVendors) {
+          const existing = vendorsByName.get(key)
+          if (existing) {
+            legacyVendorByKey.set(key, existing)
+          } else {
+            newLegacyVendors.push(vendor)
+            legacyVendorByKey.set(key, vendor.id)
+            vendorsByName.set(key, vendor.id)
+          }
+        }
+        if (newLegacyVendors.length > 0) {
+          await tx.vendor.createMany({
+            data: newLegacyVendors.map((v) => ({
+              id: v.id,
+              name: v.name,
+              contactName: null,
+              phone: v.phone,
+              email: v.email,
+              address: null,
+              website: v.website,
+              notes: null,
+              isArchived: false,
+              createdAt: new Date(),
+              updatedAt: new Date(),
+              organizationId: ctx.organizationId,
+            })),
+          })
+        }
+        const referencedVendorIds = [
+          ...new Set([
+            ...vendorRows.map((v) => v.id as string),
+            ...newLegacyVendors.map((v) => v.id),
+            ...((data.inventoryParts as Record<string, unknown>[] | undefined) ?? [])
+              .map((p) => p.vendorId)
+              .filter((id): id is string => typeof id === 'string' && id.length > 0),
+          ]),
+        ]
+        const ownedVendorIds = new Set(
+          referencedVendorIds.length > 0
+            ? (
+                await tx.vendor.findMany({
+                  where: { organizationId: ctx.organizationId, id: { in: referencedVendorIds } },
+                  select: { id: true },
+                })
+              ).map((v) => v.id)
+            : []
+        )
+
         // 5. Insert inventory parts
         if (data.inventoryParts?.length) {
+          const legacyVendorFor = (p: Record<string, unknown>) => {
+            const name = typeof p.supplier === 'string' ? p.supplier.trim().toLowerCase() : ''
+            return name ? (legacyVendorByKey.get(name) ?? null) : null
+          }
           await tx.inventoryPart.createMany({
             data: (data.inventoryParts as Record<string, unknown>[]).map(
               (p: Record<string, unknown>) => ({
@@ -1199,10 +1306,10 @@ export async function restoreBackup(
                 unit: (p.unit as string) || null,
                 unitCost: (p.unitCost as number) || 0,
                 sellPrice: (p.sellPrice as number) || 0,
-                supplier: (p.supplier as string) || null,
-                supplierPhone: (p.supplierPhone as string) || null,
-                supplierEmail: (p.supplierEmail as string) || null,
-                supplierUrl: (p.supplierUrl as string) || null,
+                vendorId:
+                  typeof p.vendorId === 'string' && ownedVendorIds.has(p.vendorId)
+                    ? p.vendorId
+                    : legacyVendorFor(p),
                 imageUrl: rewriteFileUrl(p.imageUrl as string, ctx.organizationId),
                 location: (p.location as string) || null,
                 isArchived: (p.isArchived as boolean) || false,
@@ -1499,6 +1606,96 @@ export async function restoreBackup(
               updatedAt: link.updatedAt,
             },
           })
+        }
+
+        // 6c3. Purchase orders and their items, before stock movements can
+        // reference them. Rows naming a job, vendor or part that is not in
+        // this workshop are unlinked rather than failing the whole restore.
+        if (data.purchaseOrders?.length) {
+          const poRows = (data.purchaseOrders as Record<string, unknown>[]).filter(
+            (po) => typeof po.id === 'string'
+          )
+          const referenced = (key: string) => [
+            ...new Set(
+              poRows
+                .map((po) => po[key])
+                .filter((id): id is string => typeof id === 'string' && id.length > 0)
+            ),
+          ]
+          const partRefs = new Set<string>()
+          for (const po of poRows) {
+            for (const item of (po.items as Record<string, unknown>[] | undefined) ?? []) {
+              if (typeof item.inventoryPartId === 'string' && item.inventoryPartId) {
+                partRefs.add(item.inventoryPartId)
+              }
+            }
+          }
+          const [ownVendors, ownRecords, ownParts] = await Promise.all([
+            referenced('vendorId').length > 0
+              ? tx.vendor.findMany({
+                  where: { organizationId: ctx.organizationId, id: { in: referenced('vendorId') } },
+                  select: { id: true },
+                })
+              : Promise.resolve([]),
+            referenced('serviceRecordId').length > 0
+              ? tx.serviceRecord.findMany({
+                  where: {
+                    organizationId: ctx.organizationId,
+                    id: { in: referenced('serviceRecordId') },
+                  },
+                  select: { id: true },
+                })
+              : Promise.resolve([]),
+            partRefs.size > 0
+              ? tx.inventoryPart.findMany({
+                  where: { organizationId: ctx.organizationId, id: { in: [...partRefs] } },
+                  select: { id: true },
+                })
+              : Promise.resolve([]),
+          ])
+          const ownVendorIds = new Set(ownVendors.map((v) => v.id))
+          const ownRecordIds = new Set(ownRecords.map((r) => r.id))
+          const ownPartIds = new Set(ownParts.map((p) => p.id))
+          for (const po of poRows) {
+            const items = ((po.items as Record<string, unknown>[] | undefined) ?? []).filter(
+              (item) => typeof item.id === 'string' && typeof item.name === 'string'
+            )
+            await tx.purchaseOrder.create({
+              data: {
+                id: po.id as string,
+                poNumber: (po.poNumber as string) || null,
+                status: (po.status as string) || 'ordered',
+                notes: (po.notes as string) || null,
+                orderedAt: toSafeDate(po.orderedAt as string) ?? new Date(),
+                expectedAt: po.expectedAt ? (toSafeDate(po.expectedAt as string) ?? null) : null,
+                receivedAt: po.receivedAt ? (toSafeDate(po.receivedAt as string) ?? null) : null,
+                createdAt: toSafeDate(po.createdAt as string),
+                updatedAt: toSafeDate(po.updatedAt as string),
+                vendorId: keptReference(po.vendorId, ownVendorIds),
+                serviceRecordId: keptReference(po.serviceRecordId, ownRecordIds),
+                serviceRecordLabel: (po.serviceRecordLabel as string) || null,
+                quoteId: (po.quoteId as string) || null,
+                userId: ctx.userId,
+                organizationId: ctx.organizationId,
+              },
+            })
+            if (items.length > 0) {
+              await tx.purchaseOrderItem.createMany({
+                data: items.map((item, sortOrder) => ({
+                  id: item.id as string,
+                  name: item.name as string,
+                  partNumber: (item.partNumber as string) || null,
+                  unit: (item.unit as string) || null,
+                  quantity: numberOr(item.quantity, 1),
+                  receivedQuantity: numberOr(item.receivedQuantity, 0),
+                  unitCost: numberOr(item.unitCost, 0),
+                  sortOrder: numberOr(item.sortOrder, sortOrder),
+                  purchaseOrderId: po.id as string,
+                  inventoryPartId: keptReference(item.inventoryPartId, ownPartIds),
+                })),
+              })
+            }
+          }
         }
 
         // 6d. Rows that point at a service record, once every service record

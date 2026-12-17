@@ -144,6 +144,11 @@ const breadcrumbMap: Record<string, BreadcrumbSegment[]> = {
   '/quotes': [{ key: 'quotes', href: '/quotes' }, { key: 'allQuotes' }],
   '/billing': [{ key: 'billing', href: '/billing' }, { key: 'billingHistory' }],
   '/inventory': [{ key: 'inventory', href: '/inventory' }, { key: 'allParts' }],
+  '/inventory/vendors': [{ key: 'inventory', href: '/inventory' }, { key: 'vendors' }],
+  '/inventory/purchase-orders': [
+    { key: 'inventory', href: '/inventory' },
+    { key: 'purchaseOrders' },
+  ],
   '/reports': [{ key: 'reports' }],
   '/timesheets': [{ key: 'timesheets' }],
   '/calendar': [{ key: 'calendar' }],
@@ -209,7 +214,8 @@ const OWN_HEADING: RegExp[] = [
   /^\/(settings|admin)(\/|$)/,
   /^\/vehicles\/(?!inspection-reminders)[^/]+/,
   /^\/customers\/[^/]+/,
-  /^\/inventory\/[^/]+/,
+  /^\/inventory\/(?!vendors(?:\/|$)|purchase-orders(?:\/|$))[^/]+/,
+  /^\/inventory\/purchase-orders\/[^/]+$/,
   /^\/tire-hotel\/(?!storage$)[^/]+/,
   /^\/fault-codes$/,
   /^\/quotes\/[^/]+/,
@@ -322,6 +328,14 @@ export function PageHeader({
     // /vehicles/[id]
     else if (pathname.startsWith('/vehicles/')) {
       segments = [{ key: 'vehicles', href: '/vehicles' }, { key: 'vehicleDetails' }]
+    }
+    // /inventory/purchase-orders/[id]
+    else if (/^\/inventory\/purchase-orders\/[^/]+$/.test(pathname)) {
+      segments = [
+        { key: 'inventory', href: '/inventory' },
+        { key: 'purchaseOrders', href: '/inventory/purchase-orders' },
+        { key: 'purchaseOrderDetails' },
+      ]
     }
     // /customers/[id]
     else if (pathname.startsWith('/customers/')) {

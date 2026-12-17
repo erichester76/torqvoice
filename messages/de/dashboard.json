@@ -131,7 +131,8 @@
     "viewQuote": "Angebot anzeigen",
     "view": "Anzeigen",
     "noData": "Keine Kundenantworten.",
-    "dismissAriaLabel": "Antwort ausblenden"
+    "dismissAriaLabel": "Antwort ausblenden",
+    "convertFailed": "Could not convert the quote."
   },
   "recentCompleted": {
     "title": "Kürzlich abgeschlossen",

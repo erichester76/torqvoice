@@ -794,6 +794,11 @@ export const TENANCY_SCHEMA: SchemaGraph = {
   InventoryPart: {
     organizationId: true,
     foreignKeys: {
+      vendorId: {
+        target: 'Vendor',
+        required: false,
+        relation: 'vendor',
+      },
       userId: {
         target: 'User',
         required: true,
@@ -814,6 +819,11 @@ export const TENANCY_SCHEMA: SchemaGraph = {
         target: 'InventoryPart',
         required: true,
         relation: 'inventoryPart',
+      },
+      purchaseOrderId: {
+        target: 'PurchaseOrder',
+        required: false,
+        relation: 'purchaseOrder',
       },
       serviceRecordId: {
         target: 'ServiceRecord',
@@ -852,6 +862,59 @@ export const TENANCY_SCHEMA: SchemaGraph = {
       ['tireMeasurement', 'tireSet'],
       ['tireMeasurement', 'movement'],
     ],
+  },
+  Vendor: {
+    organizationId: true,
+    foreignKeys: {
+      organizationId: {
+        target: 'Organization',
+        required: true,
+        relation: 'organization',
+      },
+    },
+    ownerPaths: [],
+  },
+  PurchaseOrder: {
+    organizationId: true,
+    foreignKeys: {
+      vendorId: {
+        target: 'Vendor',
+        required: false,
+        relation: 'vendor',
+      },
+      serviceRecordId: {
+        target: 'ServiceRecord',
+        required: false,
+        relation: 'serviceRecord',
+      },
+      userId: {
+        target: 'User',
+        required: false,
+        relation: 'user',
+      },
+      organizationId: {
+        target: 'Organization',
+        required: true,
+        relation: 'organization',
+      },
+    },
+    ownerPaths: [],
+  },
+  PurchaseOrderItem: {
+    organizationId: false,
+    foreignKeys: {
+      purchaseOrderId: {
+        target: 'PurchaseOrder',
+        required: true,
+        relation: 'purchaseOrder',
+      },
+      inventoryPartId: {
+        target: 'InventoryPart',
+        required: false,
+        relation: 'inventoryPart',
+      },
+    },
+    ownerPaths: [['purchaseOrder'], ['inventoryPart']],
   },
   Notification: {
     organizationId: true,

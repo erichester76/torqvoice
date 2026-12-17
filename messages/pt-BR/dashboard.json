@@ -131,7 +131,8 @@
     "viewQuote": "Ver Orçamento",
     "view": "Ver",
     "noData": "Nenhuma resposta de cliente.",
-    "dismissAriaLabel": "Dispensar resposta"
+    "dismissAriaLabel": "Dispensar resposta",
+    "convertFailed": "Could not convert the quote."
   },
   "recentCompleted": {
     "title": "Concluídos Recentemente",

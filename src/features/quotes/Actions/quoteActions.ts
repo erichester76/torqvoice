@@ -41,6 +41,7 @@ import { clearedToNull } from '@/lib/clearable'
 import { releaseFiles } from '@/lib/files/manager'
 import { quoteFileUrls } from '@/lib/files/collect'
 import { gateTypeKey, isTypeKeyEnabled } from '@/features/vehicles/Lib/typeKeySetting'
+import { conversionPurchaseOrdersSchema } from '@/features/inventory/Schema/purchaseOrderSchema'
 
 /**
  * Default valid-until for new quotes: today plus workshop.quoteValidDays
@@ -552,12 +553,21 @@ export async function deleteQuote(quoteId: string) {
   )
 }
 
-export async function convertQuoteToServiceRecord(quoteId: string, vehicleId: string) {
+export async function convertQuoteToServiceRecord(
+  quoteId: string,
+  vehicleId: string,
+  purchaseOrders?: unknown
+) {
+  const parsedOrders = conversionPurchaseOrdersSchema.safeParse(purchaseOrders ?? undefined)
+  if (!parsedOrders.success) return { success: false as const, error: 'Invalid choices' }
   return withAuth(
     async ({ userId, organizationId }) => {
-      const record = await raiseJobFromQuote({ userId, organizationId }, quoteId, {
-        id: vehicleId,
-      })
+      const record = await raiseJobFromQuote(
+        { userId, organizationId },
+        quoteId,
+        { id: vehicleId },
+        parsedOrders.data
+      )
       return { ...record, convertedFromQuoteId: quoteId }
     },
     {
@@ -680,15 +690,26 @@ export async function addQuoteToServiceRecord(
   quoteId: string,
   vehicleId: string,
   serviceRecordId: string,
-  resolutions?: unknown
+  resolutions?: unknown,
+  purchaseOrders?: unknown
 ) {
   const parsedResolutions = resolutionsSchema.safeParse(resolutions ?? {})
   if (!parsedResolutions.success) return { success: false as const, error: 'Invalid choices' }
+  const parsedOrders = conversionPurchaseOrdersSchema.safeParse(purchaseOrders ?? undefined)
+  if (!parsedOrders.success) return { success: false as const, error: 'Invalid choices' }
   const answers = parsedResolutions.data
 
   return withAuth(
     async ({ userId, organizationId }) => {
-      return addQuoteToJob({ userId, organizationId }, quoteId, vehicleId, serviceRecordId, answers)
+      return addQuoteToJob(
+        { userId, organizationId },
+        quoteId,
+        vehicleId,
+        serviceRecordId,
+        answers,
+        undefined,
+        parsedOrders.data
+      )
     },
     {
       // It changes an open job and closes the quote: the rights each edit

@@ -123,7 +123,8 @@
     "addFromInventory": "Do estoque",
     "unitCost": "Custo",
     "markupPercent": "Margem %",
-    "nameMissingHint": "Linhas sem nome da peça não são salvas."
+    "nameMissingHint": "Linhas sem nome da peça não são salvas.",
+    "addToInventory": "Add to inventory"
   },
   "labor": {
     "title": "Mão de obra",
@@ -320,5 +321,23 @@
     "expired": "Expirado",
     "converted": "Convertido",
     "changes_requested": "Alterações solicitadas"
+  },
+  "convertReview": {
+    "title": "Parts to order",
+    "description": "Stock on hand cannot cover every part on this quote. Review what to order and confirm the conversion.",
+    "part": "Part",
+    "inStock": "In stock",
+    "needed": "Needed",
+    "orderQuantity": "Order qty",
+    "vendor": "Vendor",
+    "noVendor": "No vendor",
+    "selectPart": "Order {name}",
+    "orderQuantityFor": "Order quantity for {name}",
+    "vendorFor": "Vendor for {name}",
+    "unit": "unit",
+    "hint": "Purchase orders are created for the selected parts and the work order starts as Waiting on parts. You can change or add orders later.",
+    "cancel": "Cancel",
+    "confirm": "Create orders and convert",
+    "convertWithout": "Convert without orders"
   }
 }

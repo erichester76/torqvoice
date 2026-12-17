@@ -73,7 +73,10 @@
     "calendar": "Kalendārs",
     "messages": "Ziņas",
     "inspections": "Apskates",
-    "inspectionDetails": "Apskates dati"
+    "inspectionDetails": "Apskates dati",
+    "vendors": "Vendors",
+    "purchaseOrders": "Purchase Orders",
+    "purchaseOrderDetails": "Purchase Order Details"
   },
   "search": "Meklēt...",
   "readMore": "Lasīt vairāk",

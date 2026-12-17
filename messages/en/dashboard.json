@@ -131,7 +131,8 @@
     "viewQuote": "View Quote",
     "view": "View",
     "noData": "No customer responses.",
-    "dismissAriaLabel": "Dismiss response"
+    "dismissAriaLabel": "Dismiss response",
+    "convertFailed": "Could not convert the quote."
   },
   "recentCompleted": {
     "title": "Recent Completed",

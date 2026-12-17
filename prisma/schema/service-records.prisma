@@ -196,6 +196,7 @@ model ServiceRecord {
   payments       Payment[]
   statusReports  StatusReport[]
   stockMovements StockMovement[]
+  purchaseOrders PurchaseOrder[]
   timeEntries    TimeEntry[]
 
   concerns                 ServiceConcern[]

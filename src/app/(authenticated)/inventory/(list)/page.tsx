@@ -9,9 +9,11 @@ import {
   getInventoryTags,
   hasAnyReorderPoint,
 } from '@/features/inventory/Actions/inventoryActions'
+import { getVendors } from '@/features/inventory/Actions/vendorActions'
 import { getDisplaySettings } from '@/features/settings/Actions/settingsActions'
 import { SETTING_KEYS } from '@/features/settings/Schema/settingsSchema'
 import { InventoryClient } from '../inventory-client'
+import { InventorySectionNav } from '@/features/inventory/Components/InventorySectionNav'
 import { PageHeader } from '@/components/page-header'
 import { ListPage } from '@/components/list-page'
 import { getAuthContext } from '@/lib/get-auth-context'
@@ -39,31 +41,39 @@ export default async function InventoryPage({
     sortBy: 'updatedAt',
     sortOrder: 'desc',
   })
-  const [result, categoriesResult, tagsResult, settingsResult, reorderResult, authCtx] =
-    await Promise.all([
-      // The first batch; the rest load through the same action as the list scrolls.
-      getInventoryRows({
-        search: params.search,
-        category: params.category,
-        tag: params.tag,
-        sortBy: sort.sortBy,
-        sortOrder: sort.sortOrder,
-        lowStock: params.lowStock === '1',
-      }),
-      getInventoryCategories(),
-      getInventoryTags(),
-      getDisplaySettings([
-        SETTING_KEYS.CURRENCY_CODE,
-        SETTING_KEYS.INVENTORY_MARKUP_MULTIPLIER,
-        SETTING_KEYS.PARTS_DEFAULT_MARKUP_PERCENT,
-        SETTING_KEYS.INVENTORY_DEFAULT_UNIT,
-        SETTING_KEYS.UNIT_SYSTEM,
-        SETTING_KEYS.MEASURE_SYSTEM,
-        SETTING_KEYS.LOW_STOCK_DEFAULT_THRESHOLD,
-      ]),
-      hasAnyReorderPoint(),
-      getAuthContext(),
-    ])
+  const [
+    result,
+    categoriesResult,
+    tagsResult,
+    settingsResult,
+    reorderResult,
+    authCtx,
+    vendorsResult,
+  ] = await Promise.all([
+    // The first batch; the rest load through the same action as the list scrolls.
+    getInventoryRows({
+      search: params.search,
+      category: params.category,
+      tag: params.tag,
+      sortBy: sort.sortBy,
+      sortOrder: sort.sortOrder,
+      lowStock: params.lowStock === '1',
+    }),
+    getInventoryCategories(),
+    getInventoryTags(),
+    getDisplaySettings([
+      SETTING_KEYS.CURRENCY_CODE,
+      SETTING_KEYS.INVENTORY_MARKUP_MULTIPLIER,
+      SETTING_KEYS.PARTS_DEFAULT_MARKUP_PERCENT,
+      SETTING_KEYS.INVENTORY_DEFAULT_UNIT,
+      SETTING_KEYS.UNIT_SYSTEM,
+      SETTING_KEYS.MEASURE_SYSTEM,
+      SETTING_KEYS.LOW_STOCK_DEFAULT_THRESHOLD,
+    ]),
+    hasAnyReorderPoint(),
+    getAuthContext(),
+    getVendors(),
+  ])
 
   if (!result.success || !result.data) {
     return (
@@ -78,6 +88,7 @@ export default async function InventoryPage({
 
   const categories = categoriesResult.success && categoriesResult.data ? categoriesResult.data : []
   const tags = tagsResult.success && tagsResult.data ? tagsResult.data : []
+  const vendors = vendorsResult.success && vendorsResult.data ? vendorsResult.data : []
   const settings = settingsResult.success && settingsResult.data ? settingsResult.data : {}
   const currencyCode = resolveCurrencyCode(settings[SETTING_KEYS.CURRENCY_CODE])
   const savedMarkupMultiplier = settings[SETTING_KEYS.INVENTORY_MARKUP_MULTIPLIER]
@@ -91,6 +102,7 @@ export default async function InventoryPage({
     <>
       <PageHeader />
       <ListPage>
+        <InventorySectionNav />
         <InventoryClient
           data={stampServerRender(result.data)}
           listScope={authCtx?.organizationId ?? ''}
@@ -109,6 +121,7 @@ export default async function InventoryPage({
           lowStockDefault={Number(settings[SETTING_KEYS.LOW_STOCK_DEFAULT_THRESHOLD]) || 0}
           lowStockOnly={params.lowStock === '1'}
           hasAnyReorderPoint={reorderResult.data ?? false}
+          vendors={vendors.map((v) => ({ id: v.id, name: v.name, isArchived: v.isArchived }))}
         />
       </ListPage>
     </>

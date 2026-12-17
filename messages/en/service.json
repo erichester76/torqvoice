@@ -134,6 +134,7 @@
   "parts": {
     "title": "Parts",
     "fromInventory": "From Inventory",
+    "addToInventory": "Add to inventory",
     "addPart": "Add Part",
     "partNumber": "Part #",
     "category": "Category",

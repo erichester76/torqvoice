@@ -123,7 +123,8 @@
     "addFromInventory": "Del inventario",
     "unitCost": "Costo",
     "markupPercent": "Margen %",
-    "nameMissingHint": "Las filas sin nombre de pieza no se guardan."
+    "nameMissingHint": "Las filas sin nombre de pieza no se guardan.",
+    "addToInventory": "Add to inventory"
   },
   "labor": {
     "title": "Mano de obra",
@@ -320,5 +321,23 @@
     "expired": "Caducado",
     "converted": "Convertido",
     "changes_requested": "Cambios solicitados"
+  },
+  "convertReview": {
+    "title": "Parts to order",
+    "description": "Stock on hand cannot cover every part on this quote. Review what to order and confirm the conversion.",
+    "part": "Part",
+    "inStock": "In stock",
+    "needed": "Needed",
+    "orderQuantity": "Order qty",
+    "vendor": "Vendor",
+    "noVendor": "No vendor",
+    "selectPart": "Order {name}",
+    "orderQuantityFor": "Order quantity for {name}",
+    "vendorFor": "Vendor for {name}",
+    "unit": "unit",
+    "hint": "Purchase orders are created for the selected parts and the work order starts as Waiting on parts. You can change or add orders later.",
+    "cancel": "Cancel",
+    "confirm": "Create orders and convert",
+    "convertWithout": "Convert without orders"
   }
 }

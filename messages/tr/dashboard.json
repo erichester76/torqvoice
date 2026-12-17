@@ -131,7 +131,8 @@
     "viewQuote": "Teklifi Görüntüle",
     "view": "Görüntüle",
     "noData": "Müşteri yanıtı yok.",
-    "dismissAriaLabel": "Yanıtı kapat"
+    "dismissAriaLabel": "Yanıtı kapat",
+    "convertFailed": "Could not convert the quote."
   },
   "recentCompleted": {
     "title": "Son Tamamlananlar",

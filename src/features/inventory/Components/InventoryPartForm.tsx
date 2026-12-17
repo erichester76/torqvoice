@@ -61,6 +61,7 @@ import {
   priceFromCostAndMultiplier,
 } from '@/features/inventory/Lib/partPricing'
 import { UnitCombobox } from '@/features/inventory/Components/UnitCombobox'
+import { VendorCombobox, type VendorOption } from '@/features/inventory/Components/VendorCombobox'
 import { clearableInput } from '@/lib/clearable'
 import { TagInput } from '@/components/tag-input'
 import { useServiceType } from '@/components/service-type-context'
@@ -85,6 +86,8 @@ interface InventoryPartFormProps {
   categories?: string[]
   /** Tags the workshop's parts already carry, suggested in the tag field. */
   tagSuggestions?: string[]
+  /** Vendors available in the picker; the form can add one inline. */
+  vendors?: VendorOption[]
   onViewImages?: (urls: string[], startIndex: number) => void
   part?: {
     id: string
@@ -103,10 +106,7 @@ interface InventoryPartFormProps {
     unit: string | null
     unitCost: number
     sellPrice: number
-    supplier: string | null
-    supplierPhone: string | null
-    supplierEmail: string | null
-    supplierUrl: string | null
+    vendorId: string | null
     imageUrl: string | null
     gallery: {
       id?: string
@@ -147,6 +147,7 @@ export function InventoryPartForm({
   initialBarcode,
   categories = [],
   tagSuggestions = [],
+  vendors = [],
   onViewImages,
 }: InventoryPartFormProps) {
   const router = useRouter()
@@ -163,7 +164,9 @@ export function InventoryPartForm({
   const [fetching, setFetching] = useState(false)
   const [uploading, setUploading] = useState(false)
   const [analyzing, setAnalyzing] = useState(false)
-  const [supplierUrl, setSupplierUrl] = useState(part?.supplierUrl ?? '')
+  const [supplierUrl, setSupplierUrl] = useState('')
+  const [vendorsList, setVendorsList] = useState<VendorOption[]>(vendors)
+  const [vendorId, setVendorId] = useState(part?.vendorId ?? '')
   const [fetchIssue, setFetchIssue] = useState<{ url: string; issue: FetchIssue } | null>(null)
   // An answer that arrives after the link was edited says nothing about the new one.
   const shownIssue = fetchIssue?.url === supplierUrl ? fetchIssue.issue : null
@@ -200,8 +203,10 @@ export function InventoryPartForm({
   useEffect(() => {
     if (open) {
       uploadedUrlsRef.current = []
-      setSupplierUrl(part?.supplierUrl ?? '')
+      setSupplierUrl('')
       setFetchIssue(null)
+      setVendorsList(vendors)
+      setVendorId(part?.vendorId ?? '')
       setCategory(part?.category ?? '')
       setUnit(part ? (part.unit ?? '') : (defaultUnit ?? ''))
       setTrackStock(part?.trackStock ?? true)
@@ -319,7 +324,6 @@ export function InventoryPartForm({
         setIfEmpty('description', metadata.description)
         setIfEmpty('partNumber', metadata.partNumber)
         setIfEmpty('barcode', metadata.barcode)
-        setIfEmpty('supplier', metadata.supplier)
         if (metadata.category && !category) setCategory(metadata.category)
         if (metadata.unitCost !== undefined) {
           const unitCostInput = form.elements.namedItem('unitCost') as HTMLInputElement | null
@@ -406,7 +410,6 @@ export function InventoryPartForm({
       setIfEmpty('barcode', data.barcode)
       if (data.category && !category) setCategory(data.category)
       setIfEmpty('description', data.description)
-      setIfEmpty('supplier', data.supplier)
       if (data.unit && !unit) setUnit(data.unit)
       toast.success(t('form.aiAnalyzeSuccess'), { id: toastId })
     } catch {
@@ -436,14 +439,6 @@ export function InventoryPartForm({
       return
     }
 
-    // Stored as the server will check it: `www.supplier.com/...` gets https://.
-    const link = normalizeSupplierUrl(supplierUrl)
-    if (link !== supplierUrl) setSupplierUrl(link)
-    if (link && !isSupplierUrl(link)) {
-      modal.open('error', t('errors.error'), t('form.supplierLinkInvalid'))
-      return
-    }
-
     setLoading(true)
     // An emptied field reaches the update action as '' so it can be cleared.
     const optional = (value: FormDataEntryValue | string | null) =>
@@ -463,10 +458,7 @@ export function InventoryPartForm({
       unit: unit.trim(),
       unitCost: Number(formData.get('unitCost')) || 0,
       sellPrice: Number(formData.get('sellPrice')) || 0,
-      supplier: optional(formData.get('supplier')),
-      supplierPhone: optional(formData.get('supplierPhone')),
-      supplierEmail: optional(formData.get('supplierEmail')),
-      supplierUrl: optional(link),
+      vendorId: vendorId || '',
       gallery: gallery.map((g, i) => ({
         id: g.id,
         url: g.url,
@@ -1014,31 +1006,13 @@ export function InventoryPartForm({
 
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 sm:gap-4">
               <div className="space-y-2">
-                <Label htmlFor="supplier">{t('form.supplier')}</Label>
-                <Input
-                  id="supplier"
-                  name="supplier"
-                  placeholder={t('form.supplierPlaceholder')}
-                  defaultValue={part?.supplier ?? ''}
-                />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="supplierPhone">{t('form.supplierPhone')}</Label>
-                <Input
-                  id="supplierPhone"
-                  name="supplierPhone"
-                  placeholder={t('form.supplierPhonePlaceholder')}
-                  defaultValue={part?.supplierPhone ?? ''}
-                />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="supplierEmail">{t('form.supplierEmail')}</Label>
-                <Input
-                  id="supplierEmail"
-                  name="supplierEmail"
-                  type="email"
-                  placeholder={t('form.supplierEmailPlaceholder')}
-                  defaultValue={part?.supplierEmail ?? ''}
+                <Label htmlFor="vendorId">{t('form.vendor')}</Label>
+                <VendorCombobox
+                  id="vendorId"
+                  value={vendorId}
+                  vendors={vendorsList}
+                  onChange={setVendorId}
+                  onVendorCreated={(vendor) => setVendorsList((prev) => [...prev, vendor])}
                 />
               </div>
             </div>

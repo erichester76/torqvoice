@@ -163,7 +163,8 @@
     "outOfStock": "Nav noliktavā",
     "onBackorder": "Pasūtīts ({count})",
     "nameMissingHint": "Rindas bez detaļas nosaukuma netiek saglabātas.",
-    "fitsVehicleFirst": "Detaļas, kas atzīmētas kā piemērotas {vehicle}, ir sarakstā pirmās."
+    "fitsVehicleFirst": "Detaļas, kas atzīmētas kā piemērotas {vehicle}, ir sarakstā pirmās.",
+    "addToInventory": "Add to inventory"
   },
   "labor": {
     "title": "Darbs un pakalpojumi",

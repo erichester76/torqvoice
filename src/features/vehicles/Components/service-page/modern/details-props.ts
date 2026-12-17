@@ -7,6 +7,7 @@ import type { JobClock } from '@/features/time-tracking/Actions/timeClockActions
 import type { WarrantyTexts } from '@/lib/warranty'
 import type { ServiceDetail } from '../../service-detail/types'
 import type { InventoryPartOption } from '../../service-edit/form-types'
+import type { PreviousPart } from '@/features/inventory/Lib/partSuggestions'
 import type { DesignOption } from '../../service-edit/InvoiceDetailsSection'
 import type { BoardTechnicianOption, OrgMemberOption, WorkBayOption } from '../service-page-types'
 import type { useServiceActions } from '../useServiceActions'
@@ -30,6 +31,10 @@ export interface WorkOrderJobProps {
   currencyCode: string
   defaultLaborRate: number
   inventoryParts: InventoryPartOption[]
+  /** Parts billed before on work orders or quotes, offered beside stock. */
+  previousParts?: PreviousPart[]
+  /** Whether the viewer may add an unlinked line to inventory. */
+  canAddToInventory?: boolean
   defaultMarkupPercent?: number
   markupAppliesToInventory?: boolean
   /** The workshop's markup matrix; empty when it uses one markup. */

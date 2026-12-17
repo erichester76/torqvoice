@@ -43,6 +43,8 @@ import {
   resolveDefaultTechnician,
 } from '@/features/vehicles/Lib/defaultTechnician'
 import type { TypedVehicleColumns } from './typedVehicle'
+import { createPurchaseOrdersFromSelection } from '@/features/inventory/Lib/purchaseOrders.server'
+import type { ConversionPurchaseOrderItem } from '@/features/inventory/Schema/purchaseOrderSchema'
 
 /**
  * A quote becoming work: a new job, or lines on one already open. The actions
@@ -106,7 +108,8 @@ export const CONFLICT_JOB_SELECT = {
 export async function raiseJobFromQuote(
   { userId, organizationId }: Actor,
   quoteId: string,
-  chosen: { id: string; settle?: SettleVehicle } | { id: null; settle: SettleVehicle }
+  chosen: { id: string; settle?: SettleVehicle } | { id: null; settle: SettleVehicle },
+  purchaseOrders?: ConversionPurchaseOrderItem[]
 ) {
   const quote = await db.quote.findFirst({
     where: { id: quoteId, organizationId },
@@ -265,6 +268,20 @@ export async function raiseJobFromQuote(
       vehicleId,
     })
 
+    if (purchaseOrders && purchaseOrders.length > 0) {
+      await createPurchaseOrdersFromSelection(
+        tx,
+        { userId, organizationId },
+        {
+          selection: purchaseOrders,
+          quoteId: quote.id,
+          serviceRecordId: created.id,
+          serviceRecordLabel: created.invoiceNumber || created.title,
+          moveJobToWaitingParts: true,
+        }
+      )
+    }
+
     // Marking it converted is what claims it: two clicks at once cannot
     // both raise a job, since the second finds nothing left to claim and
     // its job is rolled back with it.
@@ -298,7 +315,8 @@ export async function addQuoteToJob(
   vehicleId: string,
   serviceRecordId: string,
   answers: ConversionResolutions,
-  settle?: SettleVehicle
+  settle?: SettleVehicle,
+  purchaseOrders?: ConversionPurchaseOrderItem[]
 ) {
   const quote = await db.quote.findFirst({
     where: { id: quoteId, organizationId },
@@ -482,6 +500,20 @@ export async function addQuoteToJob(
     // Re-totalled from every line under whatever the job now carries:
     // the discount, the tax basis and the amounts are written together.
     await retotalServiceRecord(record.id, tx)
+
+    if (purchaseOrders && purchaseOrders.length > 0) {
+      await createPurchaseOrdersFromSelection(
+        tx,
+        { userId, organizationId },
+        {
+          selection: purchaseOrders,
+          quoteId: quote.id,
+          serviceRecordId: record.id,
+          serviceRecordLabel: record.invoiceNumber || record.title,
+          moveJobToWaitingParts: true,
+        }
+      )
+    }
   })
 
   revalidatePath('/quotes')

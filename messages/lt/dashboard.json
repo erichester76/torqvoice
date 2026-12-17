@@ -131,7 +131,8 @@
     "viewQuote": "Peržiūrėti pasiūlymą",
     "view": "Peržiūrėti",
     "noData": "Klientų atsakymų nėra.",
-    "dismissAriaLabel": "Atmesti atsakymą"
+    "dismissAriaLabel": "Atmesti atsakymą",
+    "convertFailed": "Could not convert the quote."
   },
   "recentCompleted": {
     "title": "Neseniai užbaigti",

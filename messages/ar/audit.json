@@ -237,7 +237,15 @@
     "platform_grantSuperAdmin": "تم منح صلاحية مشرف عام",
     "platform_revokeSuperAdmin": "تمت إزالة صلاحية المشرف العام",
     "service_cancel": "تم إلغاء الفاتورة",
-    "customer_attachSender": "تمت إضافة المرسل إلى العميل"
+    "customer_attachSender": "تمت إضافة المرسل إلى العميل",
+    "vendor_create": "Created Vendor",
+    "vendor_update": "Updated Vendor",
+    "vendor_delete": "Deleted Vendor",
+    "purchase_order_create": "Created Purchase Order",
+    "purchase_order_update": "Updated Purchase Order",
+    "purchase_order_status": "Changed Purchase Order Status",
+    "purchase_order_cancel": "Cancelled Purchase Order",
+    "purchase_order_receive": "Received Purchase Order"
   },
   "summary": {
     "auth_twoFactorEnabled": "تم تفعيل تسجيل الدخول بالتحقق الثنائي",
@@ -436,6 +444,14 @@
     "service_cancelRefund": "تم إلغاء الفاتورة {ref} وتسجيل استرداد بقيمة {amount}",
     "einvoice_send": "تم إرسال الفاتورة كفاتورة إلكترونية",
     "einvoice_resend": "تمت إعادة إرسال فاتورة إلكترونية",
-    "customer_attachSender": "تمت إضافة {from} إلى العميل {name}"
+    "customer_attachSender": "تمت إضافة {from} إلى العميل {name}",
+    "vendor_create": "Created vendor \"{name}\"",
+    "vendor_update": "Updated vendor {id}",
+    "vendor_delete": "Deleted vendor \"{name}\"",
+    "purchase_order_create": "Created purchase order {ref}",
+    "purchase_order_update": "Updated purchase order {ref}",
+    "purchase_order_status": "Marked purchase order {ref} as {status}",
+    "purchase_order_cancel": "Cancelled purchase order {ref}",
+    "purchase_order_receive": "Received stock on purchase order {ref}"
   }
 }

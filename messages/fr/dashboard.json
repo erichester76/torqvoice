@@ -131,7 +131,8 @@
     "viewQuote": "Voir le devis",
     "view": "Voir",
     "noData": "Aucune réponse client.",
-    "dismissAriaLabel": "Ignorer la réponse"
+    "dismissAriaLabel": "Ignorer la réponse",
+    "convertFailed": "Could not convert the quote."
   },
   "recentCompleted": {
     "title": "Terminés récemment",

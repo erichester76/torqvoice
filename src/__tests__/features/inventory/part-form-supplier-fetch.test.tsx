@@ -127,7 +127,7 @@ describe('Fetch on a supplier link that turns the lookup away', () => {
 
     await waitFor(() =>
       expect(createInventoryPart).toHaveBeenCalledWith(
-        expect.objectContaining({ name: 'Brake pad front', supplierUrl: LINK })
+        expect.objectContaining({ name: 'Brake pad front' })
       )
     )
     await waitFor(() => expect(onOpenChange).toHaveBeenCalledWith(false))
@@ -232,7 +232,7 @@ describe('A supplier link typed without https://', () => {
     await waitFor(() => expect(screen.getByLabelText('Name *')).toHaveValue('Brake pad front'))
   })
 
-  it('saves with https:// in front', async () => {
+  it('still saves the part; the lookup link is not stored on it', async () => {
     createInventoryPart.mockImplementation(saveLikeTheServer)
     const { onOpenChange } = renderForm()
 
@@ -241,24 +241,20 @@ describe('A supplier link typed without https://', () => {
 
     await waitFor(() => expect(onOpenChange).toHaveBeenCalledWith(false))
     expect(createInventoryPart).toHaveBeenCalledWith(
-      expect.objectContaining({ name: 'Brake pad front', supplierUrl: NORMALISED })
+      expect.objectContaining({ name: 'Brake pad front' })
     )
+    expect(createInventoryPart.mock.calls[0][0]).not.toHaveProperty('supplierUrl')
     expect(screen.queryByText(/Invalid URL/)).toBeNull()
   })
 
-  it('says in plain words when what was typed is not a link', async () => {
+  it('does not stop saving when what was typed is not a link', async () => {
     createInventoryPart.mockImplementation(saveLikeTheServer)
     const { onOpenChange } = renderForm()
 
     typeLink('ask at the counter')
     save('Brake pad front')
 
-    expect(
-      await screen.findByText(
-        'The supplier link is not a web address. Correct it, or clear it to save without one.'
-      )
-    ).toBeInTheDocument()
+    await waitFor(() => expect(onOpenChange).toHaveBeenCalledWith(false))
     expect(screen.queryByText(/Invalid URL/)).toBeNull()
-    expect(onOpenChange).not.toHaveBeenCalledWith(false)
   })
 })

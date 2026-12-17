@@ -73,7 +73,10 @@
     "calendar": "Kalendorius",
     "messages": "Žinutės",
     "inspections": "Apžiūros",
-    "inspectionDetails": "Apžiūros informacija"
+    "inspectionDetails": "Apžiūros informacija",
+    "vendors": "Vendors",
+    "purchaseOrders": "Purchase Orders",
+    "purchaseOrderDetails": "Purchase Order Details"
   },
   "search": "Ieškoti...",
   "readMore": "Skaityti daugiau",

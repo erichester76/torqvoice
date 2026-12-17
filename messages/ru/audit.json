@@ -237,7 +237,15 @@
     "platform_grantSuperAdmin": "Назначен суперадмин",
     "platform_revokeSuperAdmin": "Сняты права суперадмина",
     "service_cancel": "Счёт аннулирован",
-    "customer_attachSender": "Отправитель добавлен к клиенту"
+    "customer_attachSender": "Отправитель добавлен к клиенту",
+    "vendor_create": "Created Vendor",
+    "vendor_update": "Updated Vendor",
+    "vendor_delete": "Deleted Vendor",
+    "purchase_order_create": "Created Purchase Order",
+    "purchase_order_update": "Updated Purchase Order",
+    "purchase_order_status": "Changed Purchase Order Status",
+    "purchase_order_cancel": "Cancelled Purchase Order",
+    "purchase_order_receive": "Received Purchase Order"
   },
   "summary": {
     "auth_twoFactorEnabled": "Включён двухфакторный вход",
@@ -436,6 +444,14 @@
     "service_cancelRefund": "Счёт {ref} аннулирован, записан возврат {amount}",
     "einvoice_send": "Счёт отправлен как электронный",
     "einvoice_resend": "Электронный счёт отправлен повторно",
-    "customer_attachSender": "Добавил {from} к клиенту {name}"
+    "customer_attachSender": "Добавил {from} к клиенту {name}",
+    "vendor_create": "Created vendor \"{name}\"",
+    "vendor_update": "Updated vendor {id}",
+    "vendor_delete": "Deleted vendor \"{name}\"",
+    "purchase_order_create": "Created purchase order {ref}",
+    "purchase_order_update": "Updated purchase order {ref}",
+    "purchase_order_status": "Marked purchase order {ref} as {status}",
+    "purchase_order_cancel": "Cancelled purchase order {ref}",
+    "purchase_order_receive": "Received stock on purchase order {ref}"
   }
 }

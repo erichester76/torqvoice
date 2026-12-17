@@ -22,6 +22,7 @@ export type StockMovementReason =
   | 'manual_adjustment'
   | 'bulk_markup'
   | 'stock_tracking_off'
+  | 'purchase_order_received'
 
 /**
  * Provenance recorded alongside every movement, so the ledger can answer
@@ -37,6 +38,8 @@ export interface StockMovementContext {
    * the service record is deleted and `serviceRecordId` is nulled out.
    */
   serviceRecordLabel?: string | null
+  /** The purchase order whose receipt moved the stock, when there is one. */
+  purchaseOrderId?: string | null
   note?: string | null
 }
 
@@ -141,6 +144,7 @@ export async function reconcileInventoryForParts(
       userId: context.userId ?? null,
       serviceRecordId: context.serviceRecordId ?? null,
       serviceRecordLabel: context.serviceRecordLabel ?? null,
+      ...(context.purchaseOrderId ? { purchaseOrderId: context.purchaseOrderId } : {}),
       note: context.note ?? null,
     })
   }
@@ -203,6 +207,7 @@ export async function recordAbsoluteStockChange(
       userId: context.userId ?? null,
       serviceRecordId: context.serviceRecordId ?? null,
       serviceRecordLabel: context.serviceRecordLabel ?? null,
+      ...(context.purchaseOrderId ? { purchaseOrderId: context.purchaseOrderId } : {}),
       note: context.note ?? null,
     },
   })

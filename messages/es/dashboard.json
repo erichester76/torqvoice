@@ -131,7 +131,8 @@
     "viewQuote": "Ver presupuesto",
     "view": "Ver",
     "noData": "No hay respuestas de clientes.",
-    "dismissAriaLabel": "Descartar respuesta"
+    "dismissAriaLabel": "Descartar respuesta",
+    "convertFailed": "Could not convert the quote."
   },
   "recentCompleted": {
     "title": "Completados recientemente",

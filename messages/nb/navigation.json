@@ -73,7 +73,10 @@
     "calendar": "Kalender",
     "messages": "Meldinger",
     "inspections": "Inspeksjoner",
-    "inspectionDetails": "Inspeksjonsdetaljer"
+    "inspectionDetails": "Inspeksjonsdetaljer",
+    "vendors": "Vendors",
+    "purchaseOrders": "Purchase Orders",
+    "purchaseOrderDetails": "Purchase Order Details"
   },
   "search": "Søk...",
   "readMore": "Les mer",

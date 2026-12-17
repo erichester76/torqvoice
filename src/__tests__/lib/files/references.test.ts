@@ -38,7 +38,6 @@ const NOT_FILES: Record<string, string> = {
   'IntegrationLink.metadata': 'what the remote system said about a record',
   'IntegrationLink.remoteUrl': 'a link into the remote system',
   'IntegrationLog.details': 'history',
-  'InventoryPart.supplierUrl': "the supplier's website",
   'Notification.entityUrl': 'an in-app link to a page',
   'PlatformBackup.snapshots':
     'restore points by id, time and size; the files are inside the restic repository',

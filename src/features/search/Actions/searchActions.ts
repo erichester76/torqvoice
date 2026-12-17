@@ -275,7 +275,7 @@ export async function globalSearch(query: string) {
                 OR: [
                   { name: { contains: word, mode } },
                   { partNumber: { contains: word, mode } },
-                  { supplier: { contains: word, mode } },
+                  { vendor: { name: { contains: word, mode } } },
                   { id: { in: tagged[i] } },
                 ],
               })),

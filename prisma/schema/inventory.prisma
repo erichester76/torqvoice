@@ -51,36 +51,34 @@ model LaborPresetPart {
 }
 
 model InventoryPart {
-  id            String   @id @default(cuid())
-  partNumber    String?
-  barcode       String?
-  name          String
-  description   String?
-  category      String?
-  quantity      Float    @default(0)
-  minQuantity   Float    @default(0)
+  id          String   @id @default(cuid())
+  partNumber  String?
+  barcode     String?
+  name        String
+  description String?
+  category    String?
+  quantity    Float    @default(0)
+  minQuantity Float    @default(0)
   /// False for a charge kept as a part but never counted, such as a
   /// consumables or environmental fee. Using one on a job moves no stock and
   /// writes no ledger row, its `quantity` stays 0, and it is left out of
   /// low-stock alerts and stock value.
-  trackStock    Boolean  @default(true)
+  trackStock  Boolean  @default(true)
   /// Unit of measure for `quantity` (e.g. "pcs", "l", "kg"). Free text,
   /// snapshotted onto part lines at pick time so invoices keep the unit the
   /// part had when it was billed.
-  unit          String?
-  unitCost      Float    @default(0)
-  sellPrice     Float    @default(0)
-  supplier      String?
-  supplierPhone String?
-  supplierEmail String?
-  supplierUrl   String?
-  imageUrl      String?
-  location      String?
-  isArchived    Boolean  @default(false)
+  unit        String?
+  unitCost    Float    @default(0)
+  sellPrice   Float    @default(0)
+  vendorId    String?
+  vendor      Vendor?  @relation(fields: [vendorId], references: [id], onDelete: SetNull)
+  imageUrl    String?
+  location    String?
+  isArchived  Boolean  @default(false)
   /// Free-text labels the workshop gives a part, such as the makes and models
   /// it fits ("Toyota", "Hilux 2015-2020"). Searched wherever parts are, and
   /// matched against the job's vehicle to list fitting parts first.
-  tags          String[] @default([])
+  tags        String[] @default([])
 
   /// Set when a low-stock alert has been sent for the current dip below
   /// `minQuantity`, and cleared once stock climbs back above it. This
@@ -97,11 +95,13 @@ model InventoryPart {
   organizationId String?
   organization   Organization? @relation(fields: [organizationId], references: [id], onDelete: Cascade)
 
-  gallery   StoredImage[]   @relation("InventoryPartImages")
-  movements StockMovement[]
+  gallery            StoredImage[]       @relation("InventoryPartImages")
+  movements          StockMovement[]
+  purchaseOrderItems PurchaseOrderItem[]
 
   @@unique([organizationId, barcode])
   @@index([organizationId])
+  @@index([vendorId])
   @@map("inventory_parts")
 }
 
@@ -126,6 +126,11 @@ model StockMovement {
   inventoryPartId String
   inventoryPart   InventoryPart @relation(fields: [inventoryPartId], references: [id], onDelete: Cascade)
 
+  /// The purchase order whose receipt put this stock on the shelf. SetNull:
+  /// the ledger keeps the movement if the order is ever deleted.
+  purchaseOrderId String?
+  purchaseOrder   PurchaseOrder? @relation(fields: [purchaseOrderId], references: [id], onDelete: SetNull)
+
   /// The job the part was used on. Kept on SetNull so history survives
   /// deletion of the service record — "where was this used" outlives the job.
   serviceRecordId String?
@@ -146,6 +151,7 @@ model StockMovement {
   @@index([inventoryPartId, createdAt(sort: Desc)])
   @@index([organizationId, createdAt(sort: Desc)])
   @@index([serviceRecordId])
+  @@index([purchaseOrderId])
   @@map("stock_movements")
 }
 
@@ -168,4 +174,97 @@ model StoredImage {
   @@index([inventoryPartId])
   @@index([tireMeasurementId])
   @@map("stored_images")
+}
+
+/// A supplier or parts vendor. Replaces the old free-text supplier columns on
+/// InventoryPart so a workshop can keep its contact details in one place and
+/// purchase orders can name the supplier they were sent to.
+model Vendor {
+  id          String   @id @default(cuid())
+  name        String
+  contactName String?
+  phone       String?
+  email       String?
+  address     String?
+  website     String?
+  notes       String?
+  isArchived  Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  parts          InventoryPart[]
+  purchaseOrders PurchaseOrder[]
+
+  @@index([organizationId])
+  @@map("vendors")
+}
+
+/// An order sent to a vendor for stock the workshop needs, usually because a
+/// work order's parts cannot be covered from what is on the shelf.
+model PurchaseOrder {
+  id       String  @id @default(cuid())
+  /// Workshop-facing number, e.g. PO-1001. Generated when the order is raised.
+  poNumber String?
+  /// ordered | waiting_parts | ready | cancelled
+  status   String  @default("ordered")
+  notes    String?
+
+  orderedAt  DateTime  @default(now())
+  expectedAt DateTime?
+  receivedAt DateTime?
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+
+  vendorId String?
+  vendor   Vendor? @relation(fields: [vendorId], references: [id], onDelete: SetNull)
+
+  /// The work order this order is buying for, when it came from a shortage.
+  serviceRecordId    String?
+  serviceRecord      ServiceRecord? @relation(fields: [serviceRecordId], references: [id], onDelete: SetNull)
+  serviceRecordLabel String?
+
+  /// The quote the order was raised from, when it came from a conversion.
+  quoteId String?
+
+  userId         String?
+  user           User?        @relation(fields: [userId], references: [id], onDelete: SetNull)
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  items          PurchaseOrderItem[]
+  stockMovements StockMovement[]
+
+  @@index([organizationId])
+  @@index([organizationId, status])
+  @@index([vendorId])
+  @@index([serviceRecordId])
+  @@map("purchase_orders")
+}
+
+/// One line on a purchase order. The name, number and unit are snapshots so
+/// the order still reads correctly if the inventory part is renamed or removed.
+model PurchaseOrderItem {
+  id               String  @id @default(cuid())
+  name             String
+  partNumber       String?
+  unit             String?
+  quantity         Float   @default(1)
+  /// How much of `quantity` has arrived and been added to stock.
+  receivedQuantity Float   @default(0)
+  unitCost         Float   @default(0)
+
+  sortOrder Int @default(0)
+
+  purchaseOrderId String
+  purchaseOrder   PurchaseOrder @relation(fields: [purchaseOrderId], references: [id], onDelete: Cascade)
+
+  inventoryPartId String?
+  inventoryPart   InventoryPart? @relation(fields: [inventoryPartId], references: [id], onDelete: SetNull)
+
+  @@index([purchaseOrderId])
+  @@index([inventoryPartId])
+  @@map("purchase_order_items")
 }

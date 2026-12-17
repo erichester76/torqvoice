@@ -56,6 +56,7 @@ import { useGlassModal } from '@/components/glass-modal'
 import { useConfirm } from '@/components/confirm-dialog'
 import { ApplyMarkupDialog } from '@/features/inventory/Components/ApplyMarkupDialog'
 import { InventoryPartForm } from '@/features/inventory/Components/InventoryPartForm'
+import type { VendorOption } from '@/features/inventory/Components/VendorCombobox'
 import { PartTagChips } from '@/features/inventory/Components/PartTagChips'
 import { markupPercentFromMultiplier } from '@/features/inventory/Lib/partPricing'
 import { sameTag } from '@/features/inventory/Lib/partTags'
@@ -101,10 +102,8 @@ interface InventoryPart {
   unit: string | null
   unitCost: number
   sellPrice: number
-  supplier: string | null
-  supplierPhone: string | null
-  supplierEmail: string | null
-  supplierUrl: string | null
+  vendorId: string | null
+  vendor?: { id: string; name: string; website: string | null } | null
   imageUrl: string | null
   gallery: {
     id: string
@@ -145,6 +144,7 @@ export function InventoryClient({
   lowStockDefault = 0,
   lowStockOnly = false,
   hasAnyReorderPoint = false,
+  vendors = [],
 }: {
   /** The first batch, rendered on the server. */
   data: ServerBatch<InventoryBatch>
@@ -174,6 +174,8 @@ export function InventoryClient({
   lowStockOnly?: boolean
   /** False when no part and no org default defines a reorder point. */
   hasAnyReorderPoint?: boolean
+  /** Vendors offered in the part form. */
+  vendors?: VendorOption[]
 }) {
   const formatCurrency = useFormatCurrency()
   const router = useRouter()
@@ -589,7 +591,7 @@ export function InventoryClient({
                       </span>
                       {part.category && <span className="truncate">{part.category}</span>}
                       {part.location && <span className="truncate">{part.location}</span>}
-                      {part.supplier && <span className="truncate">{part.supplier}</span>}
+                      {part.vendor?.name && <span className="truncate">{part.vendor.name}</span>}
                     </div>
                     {/* Read only: the card is a button, and one cannot hold another. */}
                     <PartTagChips
@@ -867,10 +869,10 @@ export function InventoryClient({
                         </TableCell>
                         <TableCell className="hidden md:table-cell text-muted-foreground">
                           <span className="inline-flex items-center gap-1">
-                            {part.supplier || '-'}
-                            {part.supplierUrl && (
+                            {part.vendor?.name || '-'}
+                            {part.vendor?.website && (
                               <a
-                                href={part.supplierUrl}
+                                href={part.vendor.website}
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 onClick={(e) => e.stopPropagation()}
@@ -973,6 +975,7 @@ export function InventoryClient({
         initialBarcode={!editPart ? scannedBarcode : undefined}
         categories={categories}
         tagSuggestions={tags}
+        vendors={vendors}
         onViewImages={(urls, startIndex) => {
           setGalleryImages(urls)
           setGalleryIndex(startIndex)

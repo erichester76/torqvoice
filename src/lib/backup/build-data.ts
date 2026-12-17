@@ -199,6 +199,11 @@ const DATASETS: readonly Dataset[] = [
     },
   },
   {
+    key: 'vendors',
+    option: 'inventory',
+    read: (organizationId, page) => db.vendor.findMany({ ...page, where: { organizationId } }),
+  },
+  {
     key: 'inventoryParts',
     option: 'inventory',
     read: (organizationId, page) =>
@@ -206,6 +211,16 @@ const DATASETS: readonly Dataset[] = [
         ...page,
         where: { organizationId },
         include: { movements: true, gallery: true },
+      }),
+  },
+  {
+    key: 'purchaseOrders',
+    option: 'inventory',
+    read: (organizationId, page) =>
+      db.purchaseOrder.findMany({
+        ...page,
+        where: { organizationId },
+        include: { items: true },
       }),
   },
   {

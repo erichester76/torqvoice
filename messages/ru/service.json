@@ -163,7 +163,8 @@
     "outOfStock": "Нет в наличии",
     "onBackorder": "Под заказ ({count})",
     "nameMissingHint": "Строки без названия детали не сохраняются.",
-    "fitsVehicleFirst": "Запчасти с тегами {vehicle} показаны первыми."
+    "fitsVehicleFirst": "Запчасти с тегами {vehicle} показаны первыми.",
+    "addToInventory": "Add to inventory"
   },
   "labor": {
     "title": "Работа",

@@ -73,7 +73,10 @@
     "calendar": "Календарь",
     "messages": "Сообщения",
     "inspections": "Осмотры",
-    "inspectionDetails": "Детали осмотра"
+    "inspectionDetails": "Детали осмотра",
+    "vendors": "Vendors",
+    "purchaseOrders": "Purchase Orders",
+    "purchaseOrderDetails": "Purchase Order Details"
   },
   "search": "Поиск...",
   "readMore": "Подробнее",

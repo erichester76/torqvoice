@@ -163,7 +163,8 @@
     "outOfStock": "Brak w magazynie",
     "onBackorder": "W zamówieniu ({count})",
     "nameMissingHint": "Wiersze bez nazwy części nie są zapisywane.",
-    "fitsVehicleFirst": "Części z tagami dla {vehicle} są na początku listy."
+    "fitsVehicleFirst": "Części z tagami dla {vehicle} są na początku listy.",
+    "addToInventory": "Add to inventory"
   },
   "labor": {
     "title": "Praca",

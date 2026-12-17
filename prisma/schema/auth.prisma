@@ -55,6 +55,7 @@ model User {
   customers                Customer[]
   settings                 AppSetting[]
   inventoryParts           InventoryPart[]
+  purchaseOrders           PurchaseOrder[]
   quotes                   Quote[]
   customFieldDefinitions   CustomFieldDefinition[]
   twoFactor                TwoFactor?
